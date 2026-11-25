@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vitamin C in Fruits</title>
+</head>
+<body>
+  <h1>Vitamin C in Fruits</h1>
+  <p>Approximate mg per 100 g</p>
+  <div id="chart"></div>
+  <div id="tooltip"></div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script>
+    const data = [
+      // Citrus
+      {name: "Orange",       value: 53,   group: "Citrus"},
+      {name: "Lemon",        value: 53,   group: "Citrus"},
+      {name: "Grapefruit",   value: 31,   group: "Citrus"},
+      {name: "Lime",         value: 29,   group: "Citrus"},
+      {name: "Mandarin",     value: 26,   group: "Citrus"},
+      // Berries
+      {name: "Strawberry",   value: 59,   group: "Berries"},
+      {name: "Blackcurrant", value: 181,  group: "Berries"},
+      {name: "Raspberry",    value: 26,   group: "Berries"},
+      {name: "Blueberry",    value: 10,   group: "Berries"},
+      {name: "Acerola",      value: 1677, group: "Berries"},
+      // Tropical
+      {name: "Kiwi",         value: 93,   group: "Tropical"},
+      {name: "Guava",        value: 228,  group: "Tropical"},
+      {name: "Pineapple",    value: 47,   group: "Tropical"},
+      {name: "Mango",        value: 36,   group: "Tropical"},
+      {name: "Papaya",       value: 60,   group: "Tropical"}
+    ];
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Raw FAA export is 158 MB (> GitHub 100 MB limit) - share it outside git
+resources/data.xlsx
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+rsconnect/
+
+# Office lock files
+~$*
+
+# Personal Claude settings
+.claude/settings.local.json
