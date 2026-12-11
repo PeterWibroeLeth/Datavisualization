@@ -1,0 +1,130 @@
+/* =========================================================================
+   Group 9 dashboard - dark "glass" theme
+   Tokens first; every component below uses them.
+   ========================================================================= */
+:root {
+  --bg:        #0b0d0f;
+  --rail:      #0f1214;
+  --card:      #15181b;
+  --card-2:    #1b1f23;
+  --border:    rgba(255, 255, 255, 0.07);
+  --text:      #e6e8ea;
+  --muted:     #8a9096;
+  --faint:     #5b6168;
+  --accent:    #4ade80;   /* brand mint: UI accent + the "all strikes" series */
+  --accent-bg: rgba(74, 222, 128, 0.12);
+}
+
+html, body {
+  background:
+    radial-gradient(1100px 600px at 90% -15%, rgba(74, 222, 128, 0.07), transparent 60%),
+    radial-gradient(900px 520px at -10% 115%, rgba(51, 140, 237, 0.06), transparent 60%),
+    var(--bg) !important;
+  color: var(--text);
+  font-feature-settings: "tnum" 1;   /* tabular numbers: columns of figures line up */
+}
+
+/* ---- Navigation rail ---------------------------------------------------- */
+.bslib-sidebar-layout > .sidebar {
+  background: var(--rail) !important;
+  border-right: 1px solid var(--border) !important;
+}
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 600; letter-spacing: .01em; margin: .25rem 0 1.5rem; }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--text); font-size: .85rem;
+}
+.nav-rail { display: flex; flex-direction: column; gap: 2px; }
+.nav-rail a {
+  display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: 10px;
+  color: var(--muted); text-decoration: none; font-size: .92rem; transition: background .15s, color .15s;
+}
+.nav-rail a:hover  { color: var(--text); background: rgba(255,255,255,.04); }
+.nav-rail a.active { color: var(--text); background: rgba(255,255,255,.06); }
+.nav-rail a.active svg { color: var(--accent); }
+.rail-foot { margin-top: auto; font-size: .78rem; color: var(--faint); line-height: 1.5; }
+
+/* ---- Top bar & filter pills -------------------------------------------- */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: .25rem; }
+.page-title { font-size: 1.85rem; font-weight: 600; margin: .6rem 0 .1rem; letter-spacing: -.01em; }
+.page-sub   { color: var(--muted); margin-bottom: 1rem; }
+
+.chips .shiny-options-group { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips .form-group, .chips { margin-bottom: 0 !important; }
+.chips label.checkbox-inline, .chips .form-check { margin: 0 !important; padding: 0 !important; }
+.chips input[type="checkbox"] { display: none; }
+.chips input + span {
+  display: inline-flex; align-items: center; padding: .34rem .75rem; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted); font-size: .85rem; cursor: pointer;
+  transition: all .15s; user-select: none; background: rgba(255,255,255,.02);
+}
+.chips input:checked + span { color: var(--text); background: var(--card-2); border-color: rgba(255,255,255,.16); }
+.chips input:not(:checked) + span .dot { opacity: .25; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .45rem; }
+
+.year-filter { width: 220px; }
+.year-filter .form-group { margin-bottom: 0; }
+.year-filter label { display: none; }
+.irs--shiny .irs-bar { background: var(--accent); border-color: var(--accent); }
+.irs--shiny .irs-handle { background: var(--text); border: none; box-shadow: none; }
+.irs--shiny .irs-line { background: rgba(255,255,255,.08); border: none; }
+.irs--shiny .irs-from, .irs--shiny .irs-to, .irs--shiny .irs-single { background: var(--card-2); color: var(--text); }
+.irs--shiny .irs-min, .irs--shiny .irs-max { display: none; }
+
+.switch-filter .form-check { margin: 0; }
+.switch-filter .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.switch-filter label { color: var(--muted); font-size: .88rem; }
+
+.btn-pill {
+  border-radius: 999px !important; background: #e9ebe6 !important; color: #111 !important;
+  border: none !important; font-weight: 500; font-size: .85rem; padding: .45rem 1rem !important;
+}
+.btn-pill:hover { background: #ffffff !important; }
+
+/* ---- Cards --------------------------------------------------------------- */
+.card {
+  background: linear-gradient(180deg, #171a1d 0%, #131619 100%) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  color: var(--text);
+}
+.card-header { background: transparent !important; border-bottom: none !important; padding: .9rem 1.1rem .2rem !important; }
+.card-title  { font-size: .88rem; color: var(--muted); font-weight: 500; }
+.card-note   { font-size: .76rem; color: var(--faint); }
+.bslib-full-screen-enter { background: var(--card-2) !important; color: var(--text) !important; }
+
+/* KPI cards */
+.kpi-big   { font-size: 2.6rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+.kpi-sub   { color: var(--muted); font-size: .85rem; }
+.kpi-pill  { display: inline-block; padding: .12rem .5rem; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-size: .78rem; font-weight: 600; }
+.share-row { margin-bottom: .55rem; }
+.share-row .top { display: flex; justify-content: space-between; font-size: .9rem; }
+.share-row .top b { font-weight: 600; }
+.share-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,.07); margin-top: .35rem; overflow: hidden; }
+.share-fill  { height: 100%; border-radius: 3px; }
+
+/* Range buttons (like 1D / 7D / 1M) */
+.range-btns .shiny-options-group { display: flex; gap: 2px; background: rgba(255,255,255,.04); border-radius: 8px; padding: 2px; }
+.range-btns .form-group { margin: 0; }
+.range-btns label.radio-inline, .range-btns .form-check { margin: 0 !important; padding: 0 !important; }
+.range-btns input { display: none; }
+.range-btns input + span { display: inline-block; padding: .2rem .6rem; border-radius: 6px; font-size: .75rem; color: var(--muted); cursor: pointer; }
+.range-btns input:checked + span { background: rgba(255,255,255,.1); color: var(--text); }
+
+/* Map metric toggle reuses the range-button look */
+.map-toggle { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+
+/* ---- Leaflet, dark ------------------------------------------------------- */
+.leaflet-container { background: #0e1113 !important; border-radius: 0 0 16px 16px; font-family: inherit; }
+.leaflet-control-zoom a { background: var(--card-2) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.leaflet-control-attribution { background: rgba(11,13,15,.7) !important; color: var(--faint) !important; }
+.leaflet-control-attribution a { color: var(--muted) !important; }
+.info.legend { background: rgba(21,24,27,.92) !important; color: var(--text) !important; border: 1px solid var(--border); border-radius: 10px !important; box-shadow: none !important; }
+.leaflet-tooltip { background: #1e2226 !important; color: var(--text) !important; border: 1px solid var(--border) !important; border-radius: 8px !important; box-shadow: 0 8px 20px rgba(0,0,0,.4) !important; }
+.leaflet-tooltip:before { display: none; }
+
+/* ---- Misc ---------------------------------------------------------------- */
+.shiny-output-error-validation { color: var(--muted); padding: 1rem; }
+a { color: var(--accent); }
+hr { border-color: var(--border); opacity: 1; }

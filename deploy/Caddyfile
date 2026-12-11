@@ -1,0 +1,7 @@
+# DOMAIN comes from deploy/.env. With a real domain Caddy gets an HTTPS
+# certificate automatically; without one (DOMAIN unset) it serves plain HTTP on :80.
+# Caddy proxies websockets out of the box, which Shiny needs.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy dashboard:3838
+}

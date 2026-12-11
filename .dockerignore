@@ -1,0 +1,5 @@
+# Keep the Docker build context small: only dashboard/ and deploy/ are needed.
+*
+!dashboard/
+!deploy/
+dashboard/www/*.pptx
