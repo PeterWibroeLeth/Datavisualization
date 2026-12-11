@@ -23,6 +23,10 @@ Every step implements a decision in .claude/skills/dv-coach/references/dataset-c
   4. Hidden unknowns -> missing: OPERATOR/AIRCRAFT "UNKNOWN", WARNED "Unknown".
      Species "Unknown bird ..." is kept as text, flagged by SPECIES_KNOWN = FALSE.
   5. Derived: FLYWAY from STATE (TX Central, CA Pacific, NY Atlantic, IL Mississippi).
+  6. Coordinate fixes: two airports carry wrong coordinates in the FAA export (Del Rio TX
+     was placed in Iowa, Naper Aero IL in Oregon). They are replaced with the FAA airport
+     reference points (AirNav), and every airport is checked against its state's bounding
+     box, so a new bad coordinate shows up in the summary instead of on the map.
 """
 import csv, datetime, re, zipfile, os
 import xml.etree.ElementTree as ET
@@ -51,6 +55,15 @@ OUT_COLS = (['INDEX_NR', 'INCIDENT_DATE', 'INCIDENT_YEAR', 'INCIDENT_MONTH', 'TI
 DAMAGE = {'N': 'None', 'M': 'Minor', 'M?': 'Uncertain', 'S': 'Substantial', 'D': 'Destroyed'}
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 EXCEL_EPOCH = datetime.date(1899, 12, 30)
+
+# Wrong coordinates in the FAA export -> FAA airport reference point (airnav.com, Dec 2026)
+COORD_FIX = {
+    'KDRT': ('29.374207', '-100.927157'),  # Del Rio Intl, TX (export: 41.53, -93.66 = Iowa)
+    'LL10': ('41.736278', '-88.20275'),    # Naper Aero Club, IL (export: 42.16, -121.73 = Oregon)
+}
+# Rough state bounding boxes (lat_min, lat_max, lon_min, lon_max) for the sanity check
+STATE_BBOX = {'TX': (25.5, 36.6, -106.7, -93.4), 'CA': (32.4, 42.1, -124.5, -114.0),
+              'NY': (40.4, 45.1, -79.8, -71.8), 'IL': (36.9, 42.6, -91.6, -87.4)}
 
 
 def col_index(ref):
@@ -121,6 +134,8 @@ def clean_row(r):
     for k in ('LATITUDE', 'LONGITUDE', 'NUM_ENGS', 'HEIGHT', 'SPEED', 'DISTANCE',
               'COST_REPAIRS_INFL_ADJ', 'AC_MASS', 'SPECIES_ID', 'NUM_STRUCK'):
         o[k] = num(g(k))
+    if o['AIRPORT_ID'] in COORD_FIX:
+        o['LATITUDE'], o['LONGITUDE'] = COORD_FIX[o['AIRPORT_ID']]
     o['FLYWAY'] = STATES[o['STATE']]
     o['OPERATOR'] = '' if g('OPERATOR').upper() == 'UNKNOWN' else g('OPERATOR')
     o['AIRCRAFT'] = '' if g('AIRCRAFT').upper() == 'UNKNOWN' else g('AIRCRAFT')
@@ -146,6 +161,7 @@ def main():
     per_state = Counter()
     missing = Counter()
     damage_raw = Counter()
+    bad_coords = {}
     n_out = 0
     with open(OUT, 'w', newline='', encoding='utf-8') as fh:
         w = csv.DictWriter(fh, fieldnames=OUT_COLS, extrasaction='ignore')
@@ -185,6 +201,13 @@ def main():
             w.writerow(o)
             n_out += 1
             per_state[st] += 1
+            try:
+                la, lo = float(o['LATITUDE']), float(o['LONGITUDE'])
+                b = STATE_BBOX[st]
+                if not (b[0] <= la <= b[1] and b[2] <= lo <= b[3]):
+                    bad_coords[o['AIRPORT_ID']] = (o['AIRPORT'], st, la, lo)
+            except ValueError:
+                bad_coords[o['AIRPORT_ID']] = (o['AIRPORT'], st, 'missing', 'missing')
             for k in OUT_COLS:
                 if o.get(k, '') == '':
                     missing[k] += 1
@@ -193,6 +216,10 @@ def main():
         fh.write(f'Raw rows: {n_raw}\nClean rows (TX/CA/NY/IL, <= {MAX_YEAR}): {n_out}\n')
         fh.write('Per state: ' + ', '.join(f'{k} {v}' for k, v in per_state.most_common()) + '\n')
         fh.write('Raw DAMAGE_LEVEL codes: ' + ', '.join(f'{k or "(blank)"} {v}' for k, v in damage_raw.most_common()) + '\n')
+        fh.write(f'Coordinates fixed: {", ".join(COORD_FIX)}\n')
+        fh.write(f'Airports outside their state box after fixes: {len(bad_coords)}\n')
+        for k, v in bad_coords.items():
+            fh.write(f'  {k} {v}\n')
         fh.write(f'Columns kept: {len(OUT_COLS)}\n\nMissing % per column (after unknown -> missing):\n')
         for k in OUT_COLS:
             fh.write(f'  {k:24s} {100 * missing[k] / max(n_out, 1):5.1f}\n')

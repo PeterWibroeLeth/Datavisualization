@@ -1,0 +1,38 @@
+# Deploy the Shiny dashboard to the VPS whenever main changes.
+# Needs three repository secrets (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST     the VPS IP or domain
+#   VPS_USER     the SSH user (administrator)
+#   VPS_SSH_KEY  the private deploy key (its public half is in the VPS authorized_keys,
+#                locked to deploy/deploy.sh)
+name: Deploy dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "deploy/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:        # "Run workflow" button for a manual redeploy
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false # never cut a running deploy in half
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          KEY:  ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # The key on the VPS only allows running deploy/deploy.sh, whatever is sent here.
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$USER@$HOST" deploy

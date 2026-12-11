@@ -2,6 +2,8 @@ Raw rows: 357341
 Clean rows (TX/CA/NY/IL, <= 2025): 84789
 Per state: TX 30743, CA 24115, NY 16112, IL 13819
 Raw DAMAGE_LEVEL codes: N 45911, (blank) 34080, M? 1929, M 1865, S 992, D 12
+Coordinates fixed: KDRT, LL10
+Airports outside their state box after fixes: 0
 Columns kept: 67
 
 Missing % per column (after unknown -> missing):

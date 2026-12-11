@@ -12,3 +12,6 @@ rsconnect/
 
 # Personal Claude settings
 .claude/settings.local.json
+
+# VPS deploy secrets/settings
+deploy/.env
