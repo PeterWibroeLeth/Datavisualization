@@ -1,0 +1,5 @@
+# Changes to the deployment setup run on the VPS, so they need Peter's review.
+# (Enforced by the "Require review from Code Owners" rule on main.)
+/deploy/               @PeterWibroeLeth
+/.github/              @PeterWibroeLeth
+/.dockerignore         @PeterWibroeLeth

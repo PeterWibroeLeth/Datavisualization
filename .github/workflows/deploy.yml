@@ -1,9 +1,11 @@
 # Deploy the Shiny dashboard to the VPS whenever main changes.
-# Needs three repository secrets (Settings -> Secrets and variables -> Actions):
-#   VPS_HOST     the VPS IP or domain
-#   VPS_USER     the SSH user (administrator)
-#   VPS_SSH_KEY  the private deploy key (its public half is in the VPS authorized_keys,
-#                locked to deploy/deploy.sh)
+# Needs four repository secrets (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST         the VPS IP or domain
+#   VPS_USER         the SSH user (deploy: no password, no sudo)
+#   VPS_SSH_KEY      the private deploy key; its public half is in the VPS
+#                    authorized_keys, locked to deploy/deploy.sh
+#   VPS_KNOWN_HOSTS  the VPS host key line(s) (ssh-keyscan output, fingerprint checked
+#                    by hand once), so the runner refuses to talk to an impostor server
 name: Deploy dashboard
 
 on:
@@ -15,6 +17,9 @@ on:
       - ".github/workflows/deploy.yml"
   workflow_dispatch:        # "Run workflow" button for a manual redeploy
 
+permissions:
+  contents: read            # the job needs nothing else from the GitHub API
+
 concurrency:
   group: deploy-vps
   cancel-in-progress: false # never cut a running deploy in half
@@ -23,16 +28,36 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: production # deploy history shows under the repo's Environments
     steps:
+      - name: Check secrets
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+          KEY:  ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          missing=0
+          for v in HOST USER KEY KNOWN_HOSTS; do
+            if [ -z "${!v}" ]; then echo "::error::Secret VPS_${v/KEY/SSH_KEY} is missing or empty"; missing=1; fi
+          done
+          exit $missing
+
       - name: Deploy over SSH
         env:
           HOST: ${{ secrets.VPS_HOST }}
           USER: ${{ secrets.VPS_USER }}
           KEY:  ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+          # Pinned host key + StrictHostKeyChecking: a changed server key stops the deploy.
           # The key on the VPS only allows running deploy/deploy.sh, whatever is sent here.
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$USER@$HOST" deploy
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o IdentitiesOnly=yes "$USER@$HOST" deploy
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
