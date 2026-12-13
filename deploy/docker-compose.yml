@@ -1,5 +1,6 @@
 # Dashboard + Caddy (automatic HTTPS via Let's Encrypt).
-# Usage on the VPS, from the deploy/ folder:
+# Usage on the VPS: run deploy/deploy.sh (it creates .env with DOMAIN=<the
+# server hostname from reverse DNS> if needed), or by hand from the deploy/ folder:
 #   echo "DOMAIN=strikes.example.com" > .env
 #   docker compose up -d --build
 services:
@@ -18,7 +19,9 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      - DOMAIN=${DOMAIN:-:80}
+      # Required: a hostname is needed for an HTTPS certificate. deploy.sh writes
+      # the server hostname (reverse DNS) into .env if DOMAIN is missing.
+      - DOMAIN=${DOMAIN:?Set DOMAIN in deploy/.env, or run deploy.sh}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
