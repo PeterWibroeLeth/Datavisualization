@@ -1,17 +1,16 @@
 # =============================================================================
 # DV_E26 Group 9 - Wildlife Strikes on US Civil Aircraft
 # -----------------------------------------------------------------------------
-# Version 3 (Dec 2026): dark "glass" dashboard. bslib layout + www/styles.css,
-# echarts4r charts, Leaflet map. Built so far: G1, G2, G3, G4, G6, G7, plus the
-# monthly overview (G0). Still to add: G5 animated map, G8 box plot, G9 AI graph,
-# G10 size x damage, G11 D3 aircraft (r2d3), G12 effect.
+# Version 4 (Dec 2026): dark "glass" dashboard. bslib layout + www/styles.css,
+# echarts4r charts, Leaflet maps, r2d3 for the custom aircraft (www/aircraft.js).
+# Built: G0-G8, G10, G11, G12. Still to add: G9 (the AI-generated graph).
 #
 # Data: data/clean.csv, made by ../data-prep/clean_data.py from the raw FAA export
 # (TX/CA/NY/IL, 1990-2025, corrected variable types, fixed airport coordinates).
 #
 # Install once in RStudio:
 #   install.packages(c("shiny", "bslib", "bsicons", "dplyr", "tidyr", "readr",
-#                      "echarts4r", "leaflet"))
+#                      "echarts4r", "leaflet", "r2d3"))
 # Run: open this file in RStudio and click "Run App". Host: see ../deploy/README.md
 # =============================================================================
 
@@ -24,6 +23,9 @@ library(readr)
 library(echarts4r)
 library(leaflet)
 library(htmltools)
+library(r2d3)
+# r2d3 paints a white background by default; let the dark card show through
+options(r2d3.theme = list(background = "transparent", foreground = "#e6e8ea"))
 
 # ---- Data ------------------------------------------------------------------
 # guess_max = Inf: readr looks at every row before deciding a column type,
@@ -99,11 +101,12 @@ dark_tip <- function(e, trigger = "axis", formatter = NULL) {
 }
 
 # Shared echarts styling: recessive axes/grid, thin marks, and a
-# "save as image" button (handy for report screenshots).
-ec_style <- function(e, trigger = "axis", formatter = NULL) {
+# "save as image" button (handy for report screenshots). Legend hidden unless
+# `legend` gives e_legend() arguments (lines are labelled directly instead).
+ec_style <- function(e, trigger = "axis", formatter = NULL, legend = NULL) {
+  e <- if (is.null(legend)) e_legend(e, show = FALSE) else do.call(e_legend, c(list(e), legend))
   e %>%
     e_text_style(fontFamily = "Inter, system-ui, sans-serif", color = muted_col) %>%
-    e_legend(show = FALSE) %>%
     e_animation(duration = 500) %>%
     e_toolbox(right = 6, top = 0, iconStyle = list(borderColor = faint_col)) %>%
     e_toolbox_feature(feature = "saveAsImage", title = "Save as PNG", backgroundColor = card_bg) %>%
@@ -129,6 +132,15 @@ theme <- bs_theme(
 
 dot <- function(col) tags$span(class = "dot", style = sprintf("background:%s", col))
 
+# Dark basemap shared by the two maps (G5, G6), zoomed to the four states
+base_map <- function() {
+  leaflet(options = leafletOptions(zoomSnap = 0.25, minZoom = 3)) %>%
+    addTiles(urlTemplate = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+             attribution = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+             options = tileOptions(maxZoom = 16)) %>%
+    fitBounds(-124.5, 25.5, -71.8, 45.1)
+}
+
 flyway_choice_names <- lapply(names(flyway_cols), function(f)
   tags$span(dot(flyway_cols[[f]]), sprintf("%s · %s", f, flyway_abbr[[f]])))
 
@@ -141,7 +153,8 @@ chart_card <- function(title, note, ..., height = NULL) {
   )
 }
 
-pages <- c(Overview = "grid-1x2", When = "clock", Where = "geo-alt", About = "info-circle")
+pages <- c(Overview = "grid-1x2", When = "clock", Where = "geo-alt",
+           Wildlife = "bug", Consequences = "airplane", About = "info-circle")
 page_meta <- list(
   Overview = c("Has the problem grown, or just the reporting?",
                "Reported strikes rose about 7×, damaging strikes only about 2×."),
@@ -149,6 +162,10 @@ page_meta <- list(
                "Months and hours of the day, and whether peaks follow bird migration."),
   Where    = c("Where do strikes happen?",
                "Airports and flight phases. Busy airports get more strikes because they have more flights."),
+  Wildlife = c("Which animals cause the damage?",
+               "Bigger animals are far more likely to damage the aircraft."),
+  Consequences = c("What happens to the aircraft?",
+                   "Which parts get hit on a commercial jet, and what the strike does to the flight."),
   About    = c("About this dashboard", "Data source, clean-up and the user manual.")
 )
 
@@ -258,6 +275,20 @@ ui <- page_sidebar(
         chart_card("G4 · Strikes per month, one panel per flyway",
                    "Shared y-axis, so the panels compare directly (small multiples, L8a)",
                    uiOutput("g4_ui"), height = "720px")
+      ),
+      card(
+        full_screen = TRUE, height = "640px",
+        card_header(class = "map-toggle",
+          tags$div(tags$div(class = "card-title", "G5 · Airports month by month"),
+                   tags$div(class = "card-note",
+                            "Animated: press ▶ under the slider. Strikes per airport in each calendar month,",
+                            "summed over the selected years. Same bubble scale in every month.")),
+          tags$div(class = "month-slider",
+                   sliderInput("g5_month", NULL, min = 1, max = 12, value = 1, step = 1,
+                               ticks = FALSE, width = "260px",
+                               animate = animationOptions(interval = 1200, loop = TRUE)))
+        ),
+        card_body(leafletOutput("g5_map", height = "100%"), padding = 0)
       )
     ),
 
@@ -286,6 +317,51 @@ ui <- page_sidebar(
                      "% of strikes in each phase that caused damage (sorted separately)",
                      echarts4rOutput("g7_phase_pct", height = "100%"), height = "362px")
         )
+      ),
+      chart_card("G8 · Half of all climb and approach strikes happen below 500 ft",
+                 textOutput("g8_sub", inline = TRUE),
+                 echarts4rOutput("g8_height", height = "100%"), height = "460px")
+    ),
+
+    # ---------------- Wildlife ----------------
+    nav_panel_hidden(
+      "Wildlife",
+      layout_columns(
+        col_widths = c(6, 6), fill = FALSE,
+        card(
+          height = "520px",
+          card_header(tags$div(tags$div(class = "card-title", "G9 · Species: how common vs how damaging"),
+                               tags$div(class = "card-note", "The AI-generated graph (must-have 3)"))),
+          card_body(class = "g9-wait",
+                    tags$p("Not added yet. This graph is generated by an AI tool and documented",
+                           "(prompts, platform, model and date) in the report and on the About page."))
+        ),
+        chart_card("G10 · Large animals cause damage far more often",
+                   textOutput("g10_sub", inline = TRUE),
+                   echarts4rOutput("g10_size", height = "100%"), height = "520px")
+      )
+    ),
+
+    # ---------------- Consequences ----------------
+    nav_panel_hidden(
+      "Consequences",
+      layout_columns(
+        col_widths = c(7, 5), fill = FALSE,
+        card(
+          full_screen = TRUE, height = "620px",
+          card_header(class = "map-toggle",
+            tags$div(tags$div(class = "card-title", "G11 · Where birds hit a commercial jet"),
+                     tags$div(class = "card-note", textOutput("g11_sub", inline = TRUE))),
+            tags$div(class = "range-btns",
+                     radioButtons("g11_metric", NULL, inline = TRUE, selected = "str",
+                                  choiceNames = c("Struck", "Damaged"),
+                                  choiceValues = c("str", "dam")))
+          ),
+          card_body(d3Output("g11_aircraft", height = "100%"), padding = c(0, 12, 8, 12))
+        ),
+        chart_card("G12 · Most strikes do not change the flight",
+                   textOutput("g12_sub", inline = TRUE),
+                   echarts4rOutput("g12_effect", height = "100%"), height = "620px")
       )
     ),
 
@@ -603,11 +679,7 @@ server <- function(input, output, session) {
     d$lbl <- lapply(sprintf(
       "<b>%s</b><br><span style='color:%s'>%s · %s</span><br>%s strikes · %s damaging (%.1f%%)",
       htmlEscape(d$AIRPORT), muted_col, d$AIRPORT_ID, d$STATE, fmt_n(d$n), fmt_n(d$dam), d$pct), HTML)
-    map <- leaflet(options = leafletOptions(zoomSnap = 0.25, minZoom = 3)) %>%
-      addTiles(urlTemplate = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-               attribution = "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
-               options = tileOptions(maxZoom = 16)) %>%
-      fitBounds(-124.5, 25.5, -71.8, 45.1)
+    map <- base_map()
 
     if (input$map_metric == "flyway") {
       map %>%
@@ -642,10 +714,11 @@ server <- function(input, output, session) {
   })
   output$g7_sub <- renderText(sprintf("Strikes per flight phase · n = %s with a known phase",
                                       fmt_n(sum(phase_data()$n))))
-  hbar <- function(d, value, label_js, tip_js) {
+  # Sorted horizontal bar chart; `cat` is the category column (G7, G12)
+  hbar <- function(d, value, label_js, tip_js, cat = "PHASE_OF_FLIGHT", left = 100) {
     d %>%
-      e_charts(PHASE_OF_FLIGHT) %>%
-      e_bar_(value, name = "value", barCategoryGap = "32%",
+      e_charts_(cat) %>%
+      e_bar_(value, name = "value", barCategoryGap = "32%", barMaxWidth = 34,
              itemStyle = list(borderRadius = c(0, 4, 4, 0)),
              label = list(show = TRUE, position = "right", color = text_col,
                           formatter = htmlwidgets::JS(label_js))) %>%
@@ -654,7 +727,7 @@ server <- function(input, output, session) {
       ec_axes() %>%
       e_x_axis(show = FALSE) %>%
       e_y_axis(axisLabel = list(color = muted_col), splitLine = list(show = FALSE)) %>%
-      e_grid(left = 100, right = 64, top = 26, bottom = 4) %>%
+      e_grid(left = left, right = 64, top = 26, bottom = 4) %>%
       ec_style("item", tip_js)
   }
   output$g7_phase_n <- renderEcharts4r({
@@ -668,6 +741,205 @@ server <- function(input, output, session) {
     phase_data() %>% arrange(pct) %>%
       hbar("pct", "function(p){return p.value[0] + '%';}",
            "function(p){return p.value[1] + '<br><b>' + p.value[0] + '%</b> of strikes caused damage';}")
+  })
+
+  # ---- G5 (Q2): animated bubble map, one frame per calendar month ----
+  # Frames are months of the year (Jan-Dec) summed over the selected years, so the
+  # animation shows the seasonal pattern per airport. Radius is scaled to the
+  # largest airport-month over ALL frames: a bubble only grows when strikes grow.
+  g5_data <- reactive({
+    filtered() %>%
+      filter(!is.na(LATITUDE), !is.na(LONGITUDE)) %>%
+      group_by(AIRPORT_ID, AIRPORT, FLYWAY, STATE, INCIDENT_MONTH) %>%
+      summarise(n = n(), LATITUDE = first(LATITUDE), LONGITUDE = first(LONGITUDE),
+                .groups = "drop") %>%
+      mutate(r = pmax(2, 30 * sqrt(n / max(n)))) %>%
+      arrange(desc(n))
+  })
+  draw_g5 <- function(map, m) {
+    d <- g5_data() %>% filter(INCIDENT_MONTH == m)
+    d$lbl <- lapply(sprintf("<b>%s</b><br><span style='color:%s'>%s · %s</span><br>%s strikes in %s",
+                            htmlEscape(d$AIRPORT), muted_col, d$AIRPORT_ID, d$STATE,
+                            fmt_n(d$n), month.name[m]), HTML)
+    map <- map %>% clearGroup("g5") %>% removeControl("g5_label")
+    if (nrow(d) > 0)   # a month can have no strikes under narrow filters
+      map <- map %>%
+        addCircleMarkers(data = d, lng = ~LONGITUDE, lat = ~LATITUDE, radius = ~r, group = "g5",
+                         fillColor = unname(flyway_cols[as.character(d$FLYWAY)]),
+                         fillOpacity = 0.7, color = card_bg, weight = 1.5, label = ~lbl)
+    map %>%
+      addControl(HTML(sprintf("<div class='map-month'>%s<span>%s strikes</span></div>",
+                              month.name[m], fmt_n(sum(d$n)))),
+                 position = "topleft", layerId = "g5_label", className = "map-month-box")
+  }
+  # Full redraw when the filters change; the month slider only swaps the markers.
+  output$g5_map <- renderLeaflet({
+    base_map() %>%
+      addLegend("bottomright", colors = unname(sel_cols()),
+                labels = paste0(names(sel_cols()), " · ", flyway_state[names(sel_cols())]),
+                title = "Flyway", opacity = 0.9) %>%
+      draw_g5(isolate(input$g5_month))
+  })
+  observeEvent(input$g5_month, draw_g5(leafletProxy("g5_map"), input$g5_month), ignoreInit = TRUE)
+
+  # ---- G8 (Q3): height by flight phase, box plot on a log scale ----
+  # HEIGHT is zero-inflated (ground events) and right-skewed, so: airborne strikes
+  # only (> 0 ft), log10 axis, box statistics computed on log10(height).
+  phase_order <- c("Take-off Run", "Climb", "Departure", "Local", "Arrival",
+                   "Descent", "Approach", "Landing Roll")
+  g8_data <- reactive({
+    h <- filtered() %>% filter(!is.na(HEIGHT), PHASE_OF_FLIGHT %in% phase_order)
+    list(
+      zero = mean(h$HEIGHT == 0),
+      box = h %>%
+        filter(HEIGHT > 0) %>%
+        group_by(PHASE_OF_FLIGHT) %>%
+        filter(n() >= 30) %>%                     # too few points for a stable box
+        summarise(n = n(), med = median(HEIGHT),
+                  q = list(quantile(log10(HEIGHT), c(.25, .5, .75))),
+                  lo = min(log10(HEIGHT)[log10(HEIGHT) >= q[[1]][1] - 1.5 * diff(q[[1]][c(1, 3)])]),
+                  hi = max(log10(HEIGHT)[log10(HEIGHT) <= q[[1]][3] + 1.5 * diff(q[[1]][c(1, 3)])]),
+                  .groups = "drop") %>%
+        mutate(PHASE_OF_FLIGHT = factor(PHASE_OF_FLIGHT, levels = phase_order)) %>%
+        arrange(PHASE_OF_FLIGHT)
+    )
+  })
+  output$g8_sub <- renderText(sprintf(
+    "Feet above ground, log scale · airborne strikes only: %.0f%% of known heights are 0 ft (on the ground) and left out · whiskers 1.5 × IQR, outliers not drawn · phases in flight order",
+    100 * g8_data()$zero))
+  output$g8_height <- renderEcharts4r({
+    b <- g8_data()$box
+    validate(need(nrow(b) > 0, "Too few strikes with a known height for these filters."))
+    boxes <- lapply(seq_len(nrow(b)), function(i)
+      round(10^unname(c(b$lo[i], b$q[[i]], b$hi[i]))))   # unname: plain array in JSON
+    cats <- sprintf("%s\nn = %s", b$PHASE_OF_FLIGHT, fmt_n(b$n))
+    e_charts() %>%
+      e_list(list(
+        xAxis = list(list(type = "category", data = cats,
+                          axisLine = list(lineStyle = list(color = "rgba(255,255,255,0.12)")),
+                          axisTick = list(show = FALSE),
+                          axisLabel = list(color = muted_col, interval = 0, lineHeight = 16))),
+        yAxis = list(list(type = "log", logBase = 10, min = 1, name = "Feet above ground",
+                          nameTextStyle = list(color = muted_col, align = "left"),
+                          axisLabel = list(color = muted_col,
+                                           formatter = htmlwidgets::JS(sprintf("function(v){return %s;}", js_num("v")))),
+                          splitLine = list(lineStyle = list(color = grid_col)))),
+        series = list(list(type = "boxplot", name = "Height", data = boxes, boxWidth = c(14, 42),
+                           itemStyle = list(color = "rgba(74,222,128,0.18)", borderColor = accent,
+                                            borderWidth = 1.5)))
+      )) %>%
+      e_grid(left = 64, right = 18, top = 36, bottom = 52) %>%
+      ec_style("item", sprintf(
+        "function(p){var v=p.value; return p.name.replace('\\n',' · ') +
+           '<br>median <b>' + %s + ' ft</b><br>middle half ' + %s + '–' + %s + ' ft';}",
+        js_num("v[3]"), js_num("v[2]"), js_num("v[4]")))
+  })
+
+  # ---- G10 (Q4): animal size vs damage level, 100% stacked bars ----
+  # Both variables are categorical ordinal: sizes in order on the axis, damage
+  # levels in order along each bar with a sequential palette (None = neutral grey).
+  dmg_cols <- c(None = "#3a4047", Minor = "#1d6b44", Uncertain = "#2b9a5a",
+                Substantial = "#4ade80", Destroyed = "#b9f6cf")
+  g10_data <- reactive({
+    filtered() %>%
+      filter(!is.na(SIZE), !is.na(DAMAGE_LEVEL)) %>%
+      count(SIZE, DAMAGE_LEVEL, .drop = FALSE) %>%
+      group_by(SIZE) %>%
+      mutate(tot = sum(n), pct = if_else(tot > 0, round(100 * n / tot, 1), 0)) %>%
+      ungroup()
+  })
+  output$g10_sub <- renderText({
+    d <- g10_data()
+    sprintf("Share of strikes at each damage level · n = %s with known size and damage level · 'Uncertain' = FAA code M? (minor or substantial)",
+            fmt_n(sum(d$n)))
+  })
+  output$g10_size <- renderEcharts4r({
+    d <- g10_data()
+    validate(need(sum(d$n) > 0, "No strikes with a known size and damage level."))
+    p <- d %>%
+      mutate(SIZE = sprintf("%s\nn = %s", SIZE, fmt_n(tot))) %>%
+      group_by(DAMAGE_LEVEL) %>%
+      e_charts(SIZE) %>%
+      e_bar(pct, stack = "share", barCategoryGap = "38%",
+            label = list(show = TRUE, color = "#0b0d0f", fontSize = 11,
+                         formatter = htmlwidgets::JS("function(p){return Number(p.value[0]) >= 8 ? p.value[0] + '%' : '';}"))) %>%
+      e_flip_coords() %>%
+      e_color(unname(dmg_cols)) %>%
+      ec_axes() %>%
+      e_x_axis(max = 100, axisLabel = list(color = muted_col, formatter = "{value}%")) %>%
+      e_y_axis(inverse = TRUE, splitLine = list(show = FALSE),
+               axisLabel = list(color = text_col, lineHeight = 16)) %>%
+      e_grid(left = 90, right = 24, top = 54, bottom = 30) %>%
+      ec_style("item", "function(p){return p.value[1].split('\\n')[0] + ' animals<br>' + p.seriesName + ': <b>' + p.value[0] + '%</b>';}",
+               legend = list(top = 4, left = 0, itemWidth = 12, itemHeight = 12,
+                             textStyle = list(color = muted_col)))
+    # Dark label text suits the green segments; the grey "None" segment needs light text
+    p$x$opts$series <- lapply(p$x$opts$series, function(s) {
+      if (identical(s$name, "None")) s$label$color <- text_col
+      s
+    })
+    p
+  })
+
+  # ---- G11 (Q5): custom D3 heatmap on an aircraft silhouette ----
+  # Commercial twin-engine jets: AC class A (airplane), mass class 4-5 (> 27,000 kg),
+  # 2 engines, so ENG1 / ENG2 match the drawing and every rate shares one denominator.
+  g11_parts <- c("RAD", "WINDSHLD", "NOSE", "FUSE", "WING_ROT", "ENG1", "ENG2",
+                 "LG", "TAIL", "LGHTS", "OTHER")
+  g11_base <- reactive({
+    filtered() %>% filter(AC_CLASS == "A", AC_MASS %in% c("4", "5"), NUM_ENGS == 2)
+  })
+  output$g11_sub <- renderText(sprintf(
+    "Commercial twin-engine jets (class A, mass class 4–5) · n = %s strikes · colour = %% of strikes that %s the part",
+    fmt_n(nrow(g11_base())), if (input$g11_metric == "str") "hit" else "damaged"))
+  output$g11_aircraft <- renderD3({
+    b <- g11_base()
+    validate(need(nrow(b) >= 30, "Too few commercial-jet strikes for these filters."))
+    rates <- function(d, m) {
+      tibble(month = m, part = g11_parts, n = nrow(d),
+             str = vapply(g11_parts, function(p) round(100 * mean(d[[paste0("STR_", p)]], na.rm = TRUE), 2), 0,
+                          USE.NAMES = FALSE),
+             dam = vapply(g11_parts, function(p) round(100 * mean(d[[paste0("DAM_", p)]], na.rm = TRUE), 2), 0,
+                          USE.NAMES = FALSE))
+    }
+    rows <- bind_rows(rates(b, 0L),
+                      lapply(1:12, function(m) rates(b[b$INCIDENT_MONTH == m, ], m)))
+    rows <- rows %>% mutate(across(c(str, dam), ~ coalesce(.x, 0)))   # empty month -> 0, not NaN
+    r2d3(data = rows, script = "www/aircraft.js", d3_version = "5",
+         options = list(metric = input$g11_metric, ramp = seq_ramp, text = text_col,
+                        muted = muted_col, faint = faint_col, card = card_bg))
+  })
+
+  # ---- G12 (Q5): effect on the flight, sorted bars ----
+  # EFFECT is multi-valued ("Engine Shutdown, Precautionary Landing"): split it
+  # first, so one strike can count under several effects. "None" is kept out of
+  # the bars and reported in the subtitle instead.
+  g12_data <- reactive({
+    known <- filtered() %>% filter(!is.na(EFFECT))
+    list(
+      n = nrow(known),
+      none = mean(known$EFFECT == "None"),
+      eff = known %>%
+        separate_rows(EFFECT, sep = ",\\s*") %>%
+        filter(EFFECT != "None") %>%
+        count(EFFECT) %>%
+        mutate(pct = round(100 * n / nrow(known), 2)) %>%
+        arrange(n)
+    )
+  })
+  output$g12_sub <- renderText({
+    g <- g12_data()
+    sprintf("%% of strikes with a known effect · n = %s · %.1f%% had no effect (not shown) · one strike can have several effects",
+            fmt_n(g$n), 100 * g$none)
+  })
+  output$g12_effect <- renderEcharts4r({
+    e <- g12_data()$eff
+    validate(need(nrow(e) > 0, "No strikes with an effect on the flight for these filters."))
+    e %>%
+      hbar("pct",
+           "function(p){return Number(p.value[0]).toFixed(1) + '%';}",
+           "function(p){return p.value[1] + '<br><b>' + Number(p.value[0]).toFixed(1) + '%</b> of strikes';}",
+           cat = "EFFECT", left = 150)
   })
 
   # ---- Manual download ----

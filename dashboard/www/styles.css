@@ -128,3 +128,18 @@ html, body {
 .shiny-output-error-validation { color: var(--muted); padding: 1rem; }
 a { color: var(--accent); }
 hr { border-color: var(--border); opacity: 1; }
+
+/* ---- G5 animated map: month slider + month label ------------------------ */
+.month-slider .form-group { margin: 0; }
+.month-slider .irs--shiny .irs-single { font-size: .75rem; }
+.month-slider .slider-animate-container { text-align: right; margin-top: -4px; }
+.month-slider .slider-animate-button { color: var(--accent); font-size: .85rem; opacity: 1; }
+.map-month-box { background: rgba(21,24,27,.92); border: 1px solid var(--border); border-radius: 12px; padding: .5rem .8rem; }
+.map-month { font-size: 1.35rem; font-weight: 600; color: var(--text); line-height: 1.15; }
+.map-month span { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
+
+/* Card that waits for content (G9); not ".placeholder", which Bootstrap already styles */
+.g9-wait { display: grid; place-items: center; text-align: center; color: var(--faint); font-size: .9rem; }
+
+/* r2d3 widget (G11) sits on the card, not on a white box */
+.r2d3, .r2d3 svg, #g11_aircraft { background: transparent !important; }

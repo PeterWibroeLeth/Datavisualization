@@ -11,7 +11,7 @@ RUN apt-get update \
 # R packages the app uses (shiny itself ships with the image).
 # rocker images install pre-built Linux binaries, so this takes ~1-2 minutes.
 RUN install2.r --error --skipinstalled \
-      bslib bsicons dplyr tidyr readr echarts4r leaflet htmltools \
+      bslib bsicons dplyr tidyr readr echarts4r leaflet htmltools r2d3 \
  && rm -rf /tmp/downloaded_packages
 
 # Replace the sample apps with ours: app.R at the root = the app is served at "/"
