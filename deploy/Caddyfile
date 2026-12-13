@@ -1,7 +1,15 @@
-# DOMAIN comes from deploy/.env. With a real domain Caddy gets an HTTPS
-# certificate automatically; without one (DOMAIN unset) it serves plain HTTP on :80.
+# DOMAIN comes from deploy/.env (deploy.sh fills it in with the
+# server hostname from reverse DNS when it is missing).
+# Caddy gets a Let's Encrypt certificate for it automatically, renews it, and redirects
+# http://DOMAIN to https://DOMAIN.
 # Caddy proxies websockets out of the box, which Shiny needs.
 {$DOMAIN} {
 	encode gzip
 	reverse_proxy dashboard:3838
+}
+
+# Anyone who opens the bare IP (http://<ip>) is sent on to the HTTPS address,
+# so old links keep working and nobody lands on the unencrypted site.
+:80 {
+	redir https://{$DOMAIN}{uri} permanent
 }
