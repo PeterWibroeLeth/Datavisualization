@@ -6,9 +6,14 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_DIR"
 
-echo "==> Fetching latest main"
-git fetch --quiet origin main
-git reset --hard origin/main          # the VPS copy always mirrors GitHub; .env is untracked and kept
+if [ "${1:-}" != "--updated" ]; then
+  echo "==> Fetching latest main"
+  git fetch --quiet origin main
+  git reset --hard origin/main        # the VPS copy always mirrors GitHub; .env is untracked and kept
+  # Start again with the script just pulled: bash keeps reading the old file
+  # otherwise, so a change to this script would only take effect one deploy later.
+  exec "$REPO_DIR/deploy/deploy.sh" --updated
+fi
 
 cd deploy
 
