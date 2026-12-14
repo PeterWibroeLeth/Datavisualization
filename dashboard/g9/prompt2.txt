@@ -1,0 +1,4 @@
+I have a dataset of wildlife strikes on planes (FAA data, 4 US states, 1990-2025, about 85k rows). Columns:
+INDEX_NR, INCIDENT_YEAR, FLYWAY, SPECIES_ID, SPECIES, SIZE, INDICATED_DAMAGE (TRUE/FALSE), DAMAGE_LEVEL
+
+make a graph in R that shows which species are hit most often and which ones cause the most damage
