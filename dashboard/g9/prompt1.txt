@@ -1,0 +1,50 @@
+You are an expert R Shiny developer and data visualization designer. I need a single graph for a Shiny dashboard we already have, for the dataset below. Please prioritize good data visualization practice over fancy features.
+
+## Context
+- Dataset: FAA National Wildlife Strike Database, filtered to 4 US states (California, Texas, Illinois, New York), 1990–2025. One row = one reported wildlife strike, 84,789 rows in total.
+- The columns that matter here, with their types:
+  - INDEX_NR: record ID (categorical nominal, character)
+  - INCIDENT_YEAR: year of the strike (numerical discrete, integer, 1990–2025)
+  - FLYWAY: the state's bird migration flyway (categorical nominal, factor: Pacific, Central, Mississippi, Atlantic)
+  - SPECIES_ID: FAA species code (categorical nominal, character)
+  - SPECIES: species name (categorical nominal, character). 573 different values. Around 38% of the rows aren't a real species but one of these: "Unknown bird", "Unknown bird - small", "Unknown bird - medium", "Unknown bird - large", "Unknown bird or bat", "Unknown terrestrial mammal".
+  - SIZE: size of the animal (categorical ordinal, ordered factor: Small < Medium < Large, about 11% missing)
+  - INDICATED_DAMAGE: was the aircraft damaged (categorical nominal, logical TRUE/FALSE, about 5.7% TRUE overall)
+  - DAMAGE_LEVEL: how bad (categorical ordinal, ordered factor: None < Minor < Uncertain < Substantial < Destroyed, about 40% missing)
+- 5 sample rows (CSV):
+  INDEX_NR,INCIDENT_YEAR,FLYWAY,SPECIES_ID,SPECIES,SIZE,INDICATED_DAMAGE,DAMAGE_LEVEL
+  1374309,2011,Pacific,O2111,Rock pigeon,Small,FALSE,
+  1704623,2025,Central,ZT000,Meadowlarks,Small,FALSE,
+  1050430,2012,Pacific,NE141,White-headed gull complex,Medium,FALSE,
+  610101,1991,Central,K1002,Turkey vulture,Large,TRUE,Substantial
+  694225,2007,Pacific,UNKBS,Unknown bird - small,Small,FALSE,None
+- Heads up: the number of strikes per species is really uneven. A few species have thousands of strikes, most only have a handful.
+- Audience: students, teachers and people interested in aviation. Not data experts.
+- The question the graph should answer: "Which animal species are hit most often, and are those the same species that cause damage?"
+
+## Process
+1. First, briefly say what you assume about the data and the audience, and list the 2–3 key insights the graph should show.
+2. Then write the complete code for the graph.
+3. After the code, give a short "design rationale" that ties each main design choice to one of the principles below.
+
+## Technical requirements
+- The graph goes into an existing Shiny app. The app already has a reactive data frame `filtered()` with the columns above, already filtered by the user's flyway, year-range and "damaging strikes only" controls. Use `filtered()` as the data, so the graph follows those controls.
+- Give me the server code as `output$g9_species <- renderEcharts4r({ ... })` and the matching UI line `echarts4rOutput("g9_species", height = "100%")`.
+- Use dplyr and echarts4r (the rest of the dashboard uses echarts4r). Comment each step, also any cleaning or filtering you do.
+- The code has to run without errors.
+- The dashboard is dark: card background #171a1d, main text #e6e8ea, muted text and axis labels #8a9096, grid lines rgba(255,255,255,0.06), accent colour #4ade80. Font is Inter.
+
+## Design requirements (best practices)
+- Chart choice: match the chart type to the question (line for trends, bar for comparisons, scatter for relationships, histogram/box for distributions). No pie/donut with more than 3 slices, no 3D, no dual axes.
+- Color: one neutral base color plus a single accent for what matters. Colorblind-safe palette for categories. No rainbow palettes.
+- Clutter: remove unnecessary gridlines, borders and chart junk. Keep fonts and sizes consistent.
+- Labelling: a descriptive, insight-oriented title, clear axis labels with units, readable numbers (commas, %).
+- Interactivity with purpose: tooltips for details on demand. Sensible defaults so it's useful as soon as it loads.
+- Accessibility: enough contrast, text at least 12px, don't rely on color alone.
+- Honesty: don't let small or unreliable groups mislead the reader, and say clearly what's left out and why.
+
+## Output format
+1. Assumptions and key insights (bullets)
+2. Full code in one code block
+3. Design rationale (one line per principle)
+4. Three suggested improvements for the next iteration

@@ -15,3 +15,6 @@ rsconnect/
 
 # VPS deploy secrets/settings
 deploy/.env
+
+# LaTeX build files (kept in a hidden folder by the Makefile)
+project-delivery/report/.build/

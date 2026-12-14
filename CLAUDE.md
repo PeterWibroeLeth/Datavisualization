@@ -15,5 +15,8 @@ This repo holds the course material and project work for SDU Data Visualization,
 ## Repo layout
 - `lectures/`: slides L1–L10 (PDF)
 - `exercises/Week N/`: lab sheets and data
+- `project-delivery/guidelines/`: the official Project Delivery Guidelines (PDF): report skeleton, must-haves, hand-in, grading
+- `project-delivery/report/`: the final report
+- `project-delivery/g9-ai-graph/`: the AI-generated graph (G9): the prompts to send and the generation log
 - `resources/project-proposal-dv.pdf`: the approved proposal
 - `resources/data.xlsx`: raw FAA export, 158 MB. **Git-ignored. Never commit it** (GitHub rejects files over 100 MB). Share it via OneDrive/Teams. Commit only cleaned, filtered data.

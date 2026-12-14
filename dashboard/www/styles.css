@@ -143,3 +143,10 @@ hr { border-color: var(--border); opacity: 1; }
 
 /* r2d3 widget (G11) sits on the card, not on a white box */
 .r2d3, .r2d3 svg, #g11_aircraft { background: transparent !important; }
+
+/* G9 documentation on the About page: the prompts, folded */
+details { margin: .35rem 0; }
+details summary { cursor: pointer; color: var(--text); }
+pre.g9-prompt { white-space: pre-wrap; font-size: .78rem; color: var(--muted, #8a9096);
+  background: rgba(255,255,255,0.03); border-radius: 8px; padding: .8rem 1rem; margin-top: .5rem;
+  max-height: 420px; overflow: auto; }

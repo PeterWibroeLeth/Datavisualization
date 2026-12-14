@@ -1,0 +1,339 @@
+% =====================================================================
+%  DV_E26 Group 9: Wildlife Strikes on US Civil Aircraft
+%  Final report: layout file.
+%  Text is written in report-draft.docx and moved here when final.
+%  Compile with pdflatex (twice, so the table of contents and refs update),
+%  or upload this folder to Overleaf.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encoding, fonts --------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+
+% ---------- Page layout ------------------------------------------------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.1}
+\usepackage{parskip}            % space between paragraphs, no indent
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Wildlife Strikes on US Civil Aircraft}}
+\fancyhead[R]{\small DV\_E26 \textperiodcentered{} Group 9}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Headings ---------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+% ---------- Tables, figures, lists -------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em,topsep=0.3em}
+
+% ---------- Colour, links ----------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Wildlife Strikes on US Civil Aircraft},
+            pdfauthor={DV\_E26 Group 9}}
+
+% ---------- Project macros ---------------------------------------------
+\newcommand{\dashboardlink}{\url{https://vps-7881.onecom-cloud.one}}
+
+% Author contribution line, required under every section.
+\newcommand{\contribution}[1]{%
+  \par\vspace{0.4em}{\small\itshape Author contribution: #1}\par}
+
+% Figure with a visible placeholder box until the image file exists in figures/.
+%   \dashfig{file}{caption}{label}
+\newcommand{\dashfig}[3]{%
+  \begin{figure}[H]\centering
+    \IfFileExists{figures/#1}%
+      {\includegraphics[width=\linewidth]{#1}}%
+      {\fbox{\parbox[c][5cm][c]{0.95\linewidth}{\centering\small\ttfamily figures/#1\\(screenshot missing)}}}%
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  METADATA PAGE: TO BE DELETED before hand-in.
+%  Delete everything from here down to "END OF METADATA PAGE".
+% =====================================================================
+\newgeometry{margin=1.5cm}
+\thispagestyle{empty}
+\pagenumbering{gobble}
+{\footnotesize
+\noindent\colorbox{BrickRed}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering\color{white}\bfseries\large
+  TO BE DELETED \textperiodcentered{} Project metadata for the writers, not part of the report}}
+
+\vspace{0.6em}
+\noindent\begin{minipage}[t]{0.485\linewidth}
+\textbf{\normalsize Hand-in}
+\begin{itemize}[leftmargin=1.2em]
+  \item One zip via Digital Exam: \textbf{DV\_E26\_group09.zip}
+  \item Contents: \textbf{report} (doubles as the dashboard manual), \textbf{all code}, \textbf{$\sim$2-minute demo video}
+  \item Deadline: \textbf{approx.\ end of December 2026} (exact date announced on itslearning)
+  \item Report PDF also goes to \texttt{dashboard/www/manual.pdf} (download button)
+\end{itemize}
+
+\textbf{\normalsize Format constraints}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{12--15 A4 pages, front page included} (this page excluded: delete it)
+  \item No other formatting rules
+  \item Front page: title, members \emph{with e-mails}, \textbf{percent-of-contribution table}
+  \item \textbf{Author contribution statement under every section}
+  \item Headings in this order: Abstract; 1 Background and Motivation; 2 Project Objectives;
+        3 Data (source + link, variables, records, processing); 4 Visualization/Dashboard
+        (Design, Must-Have Features); 5 Story/Results; 6 Conclusion/Discussion
+\end{itemize}
+
+\textbf{\normalsize Must-haves (one missing = project fails)}
+\begin{enumerate}[leftmargin=1.4em]
+  \item $\geq 3$ graph types
+  \item $\geq 1$ animated graph \hfill\emph{G5 map, G11}
+  \item 1 AI-generated graph: platform, \emph{prompts}, question it answers \hfill\emph{G9}
+  \item $\geq 9$ graphs, clear referenced images of design and interaction
+  \item Link to the dashboard in the report
+  \item Download the report as a manual from the dashboard
+  \item 1 unique custom visualization (e.g.\ D3) \hfill\emph{G11 D3 aircraft}
+\end{enumerate}
+
+\textbf{\normalsize Grading}
+\begin{itemize}[leftmargin=1.2em]
+  \item Project 65\,\% + written exam 35\,\% (early Jan, 90 min, 6--10 written questions)
+  \item Individual project grade $=$ PoC $\times$ G $/ 100$. Equal work $=$ \textbf{100 each}, not 33
+  \item Criteria: is the dashboard \emph{well documented}? Does it answer the questions
+        effectively? All must-haves? Design guidelines followed (L2, L4, L7, L8)?
+        Good interactivity (L8b, L9)?
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\textbf{\normalsize Project facts}
+\begin{itemize}[leftmargin=1.2em]
+  \item Group 9: Christian Bendt Bendix, Peter Wibroe Leth, Kasper Mandal Stehning
+  \item Teacher: Parisa Niloofar. Course: Data Visualization, SDU, E26
+  \item Data: FAA National Wildlife Strike Database (357,341 rows $\times$ 102 cols).
+        Subset TX/CA/NY/IL, 1990--2025: \textbf{84,789 rows}
+  \item Dashboard (R Shiny): \dashboardlink
+  \item Overarching question: \emph{When, where and how does wildlife strike civil aircraft
+        in the US, and has the problem grown, or are we better at reporting it?}
+\end{itemize}
+
+\textbf{\normalsize Questions $\rightarrow$ graphs}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Q1 Trend & G1 strikes/year, all vs damaging; G2 per year by flyway \\
+Q2 When & G3 month $\times$ hour heatmap; G4 month per flyway; G5 animated map \\
+Q3 Where & G6 airport map; G7 phase of flight; G8 height by phase \\
+Q4 Wildlife & G9 species vs damage rate (AI); G10 size $\times$ damage level \\
+Q5 Aircraft & G11 custom D3 aircraft; G12 effect on flight \\
+Extra & G0 strikes per month with zoom; KPI cards \\
+\bottomrule
+\end{tabularx}
+
+\textbf{\normalsize Constraints from feedback and decisions}
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Teacher: variable types in the proposal were wrong.} Use only the four
+        L3 types (numerical continuous/discrete, categorical nominal/ordinal), one
+        type per variable. See \texttt{dataset-codebook.md}
+  \item Report unknowns (OPERATOR, WARNED, species) as missing, and give their share
+  \item DAMAGE\_LEVEL ``M?'' kept as its own level ``Uncertain''
+  \item Document the clean-up: Python script (not R/Excel), fixed coordinates for
+        KDRT and LL10, the old map-size bug as a lesson learned
+  \item AI policy (proposal \S6): AI for debugging and sparring; analysis and text are
+        our own. Only G9 is AI-generated, prompts logged verbatim
+  \item Justify every encoding with course theory and name the lecture
+  \item Every graph traces to a question; numbered, captioned figures referenced in text
+\end{itemize}
+
+\textbf{\normalsize Workflow}
+\begin{itemize}[leftmargin=1.2em]
+  \item Write in \texttt{report-draft.docx}; move final text into \texttt{report.tex}
+  \item Screenshots in \texttt{figures/}; \verb|\dashfig| shows a box until a file exists
+  \item Before hand-in: delete this page, check the page count, test the link in a
+        private window
+\end{itemize}
+\end{minipage}
+}
+\restoregeometry
+\clearpage
+% ======================= END OF METADATA PAGE ==========================
+
+% =====================================================================
+%  FRONT PAGE
+% =====================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{0.5cm}
+  \includegraphics[width=4.5cm]{sdu-logo.png}\par
+  \vspace{1.2cm}
+  {\small\scshape Data Visualization (DV\_E26) \textperiodcentered{} Fall 2026\par}
+  \vspace{1.6cm}
+  {\rule{\linewidth}{0.6pt}\par\vspace{0.6cm}}
+  {\Huge\bfseries Wildlife Strikes on US Civil Aircraft\par}
+  \vspace{0.4cm}
+  {\Large When, where and how wildlife strikes aircraft, 1990--2025\par}
+  {\vspace{0.6cm}\rule{\linewidth}{0.6pt}\par}
+  \vspace{1.5cm}
+
+  {\large Group 9\par}
+  \vspace{0.6cm}
+  \begin{tabular}{ll}
+    Christian Bendt Bendix & \texttt{[e-mail]} \\
+    Peter Wibroe Leth      & \texttt{[e-mail]} \\
+    Kasper Mandal Stehning & \texttt{[e-mail]} \\
+  \end{tabular}
+
+  \vspace{1.5cm}
+  {\large\bfseries Percent of contribution\par}
+  \vspace{0.3cm}
+  \begin{tabular}{lc}
+    \toprule
+    Student & Percent of contribution (PoC) \\
+    \midrule
+    Christian Bendt Bendix & [ ] \\
+    Peter Wibroe Leth      & [ ] \\
+    Kasper Mandal Stehning & [ ] \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  Dashboard: \dashboardlink\\[0.3em]
+  Teacher: Parisa Niloofar \hfill Submitted: [date] December 2026
+\end{center}
+\clearpage
+
+% =====================================================================
+%  ABSTRACT AND CONTENTS
+% =====================================================================
+\begin{abstract}
+\noindent [Briefly describe the data and the main achievements of the visualizations.]
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\section{Background and Motivation}\label{sec:background}
+[Motivation and reasons for choosing the project, and the background or research
+interests that influenced the decision.]
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\section{Project Objectives}\label{sec:objectives}
+[Overarching question, then the questions and sub-questions the visualizations answer.]
+
+\begin{enumerate}[label=\textbf{Q\arabic*}]
+  \item Trend: [question]
+  \item When: [question]
+  \item Where: [question]
+  \item Wildlife: [question]
+  \item On the aircraft: [question]
+\end{enumerate}
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\section{Data}\label{sec:data}
+
+\subsection{Source}
+[Source and link.]
+
+\subsection{Description}
+[Relevant variables, number of records, special features.]
+
+\begin{table}[H]
+  \centering\small
+  \caption{Variables used in the dashboard and their types.}\label{tab:variables}
+  \begin{tabularx}{\linewidth}{@{}lXll@{}}
+    \toprule
+    Variable & Meaning & Type & Missing (\%) \\
+    \midrule
+    {[VARIABLE]} & [meaning] & [categorical nominal] & [0.0] \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Data processing}
+[Clean-up steps and techniques.]
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\section{Visualization and Dashboard}\label{sec:dashboard}
+The dashboard is available at \dashboardlink.
+
+\subsection{Design}
+[How the data is displayed, with the visual encodings justified.]
+
+\dashfig{overview.png}{[Caption describing the view and what it shows.]}{fig:overview}
+
+\subsection{Must-have features}
+[Each must-have, with referenced images of the key design and interaction elements.]
+
+\subsubsection*{AI-generated graph (G9)}
+% Source: ../g9-ai-graph/log.md. Full prompts and answers go in the zip, not here.
+\textbf{Question answered.} [Q4: Which species are struck most often, and are those the
+same species that cause damage?]
+
+\textbf{Platform and prompts.} [Tool, model, date, who sent the prompts.] Following the
+lecture~9 lab, we sent a minimal and a structured prompt and compared the outputs.
+[Quote the minimal prompt in full; summarise the structured prompt's sections.]
+The full prompts and answers are in the submitted code folder
+(\texttt{g9-ai-graph/log.md}).
+
+\dashfig{g9-prompt-comparison.png}{[Output of the minimal prompt (left) and the structured
+prompt (right).]}{fig:g9-compare}
+
+\textbf{Critique.} [What each output got right and wrong: unknown species, log scale,
+minimum count, labels, colour; tie each point to a lecture.]
+
+\textbf{Final version.} [Which output went into the dashboard and every change made by
+hand, or ``none''.]
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\section{Story and Results}\label{sec:results}
+[Answers to the questions in \cref{sec:objectives}; expectations versus findings;
+how well the visualization works and how it could be improved.]
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\section{Conclusion and Discussion}\label{sec:conclusion}
+[What was achieved and how, the challenges, and how the course could be improved.]
+
+\contribution{[who wrote / did what].}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\bibitem{faa}
+  Federal Aviation Administration. \emph{FAA National Wildlife Strike Database}.
+  \url{https://wildlife.faa.gov}. Accessed [date].
+\bibitem{munzner}
+  T.~Munzner. \emph{Visualization Analysis and Design}. CRC Press, 2014.
+\end{thebibliography}
+
+\end{document}

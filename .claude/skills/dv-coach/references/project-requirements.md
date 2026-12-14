@@ -1,6 +1,6 @@
 # Project requirements and grading
 
-Sources: the course description (odin.sdu.dk, T520040101, E26), lecture 1 (course info and plan), and the "Project Delivery Guidelines" on itslearning, as summarized when the group started. If a group member has a newer itslearning announcement, it wins. Ask them to paste it in.
+Sources: the official guidelines in `project-delivery/guidelines/ProjectDeliveryInstructions.pdf` (open it when exact wording matters), the course description (odin.sdu.dk, T520040101, E26), lecture 1 (course info and plan), and the "Project Delivery Guidelines" on itslearning, as summarized when the group started. If a group member has a newer itslearning announcement, it wins. Ask them to paste it in.
 
 ## Course facts (course description)
 - **Data Visualization**, 5 ECTS, master level, taught in English, autumn. Teacher: **Parisa Niloofar**. Lab TAs: Nikolaj Kjærås Birkholm and Vivek Misra.
