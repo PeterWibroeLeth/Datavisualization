@@ -1,0 +1,320 @@
+% =====================================================================
+%  Section 4: Visualization and Dashboard  (written by Peter Wibroe Leth)
+%  Text: Peter's draft ("Rapport del.pdf", 20 Dec 2026), copied as written.
+%  Changes made when typesetting (by Claude Code, at Peter's request):
+%    - headings/tables/figures as LaTeX; duplicate "4.3.2" now numbered automatically
+%    - five figures placed, with "(Figure x)" references added to the text
+%    - the G9 figure caption corrected: the right image is now the live dashboard
+%    - four line edits agreed with Peter (G5 month length, G5 radius minimum, G11 design
+%      and data approximation); open review points are marked "% TODO"
+%
+%  REFERENCES (IEEE style): add the \bibitem entries from section4-bib.tex to the thebibliography
+%  environment at the end of report.tex (keys faa and munzner are already there).
+%
+%  USE: in report.tex, replace everything from "\section{Visualization and Dashboard}"
+%  down to (not including) "\section{Story and Results}" with:
+%      \input{section4-peter}
+%  Needs only packages report.tex already loads. Images are in figures/.
+% =====================================================================
+
+% Two images side by side, one caption. \dashpair{left}{right}{caption}{label}
+\providecommand{\dashpair}[4]{%
+  \begin{figure}[H]\centering
+    \begin{minipage}[t]{0.49\linewidth}\centering
+      \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}%
+        {\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small\ttfamily #1\\(missing)}}}%
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\linewidth}\centering
+      \IfFileExists{figures/#2}{\includegraphics[width=\linewidth]{#2}}%
+        {\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small\ttfamily #2\\(missing)}}}%
+    \end{minipage}
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+\section{Visualization and Dashboard}\label{sec:dashboard}
+The dashboard is available at \dashboardlink. We built the application in R Shiny~\cite{shiny} and
+used bslib~\cite{bslib} for the page layout, echarts4r~\cite{echarts4r} for the charts and
+Leaflet~\cite{leaflet} for the interactive
+maps. We integrated a custom D3~\cite{d3} aircraft diagram into Shiny through r2d3~\cite{r2d3}.
+
+\subsection{Design}
+
+\subsubsection{Structure}
+Each research question has its own page. \textbf{Overview (Q1)} shows how reported strikes
+have changed over time. \textbf{When (Q2)} covers seasonal and hourly patterns, while
+\textbf{Where (Q3)} covers airports, flight phases and altitude. \textbf{Wildlife (Q4)}
+compares species and animal sizes. \textbf{Consequences (Q5)} examines aircraft components
+and effects on flight. Lastly, the \textbf{About page} documents how we generated and
+evaluated G9.
+
+% TODO (review): name the lecture: Shneiderman's mantra = L8b.
+The Overview page follows Shneiderman's principle~\cite{shneiderman1996} of providing an overview before users
+zoom, filter and request details (\cref{fig:overview}). Our key performance indicator (KPI)
+cards summarise the total number of reported strikes, each flyway's share and the percentage
+of strikes involving damage by decade. Users can zoom in on the monthly series (G0), compare
+trends (G1) and follow individual flyways over time (G2). Additionally, tooltips provide
+exact values or explanations.
+
+\dashfig{overview-annotated.png}{The Overview page. (1)~Navigation, one page per question;
+(2)~flyway and year filters; (3)~``Damaging only'' switch; (4)~KPI cards; (5)~download of
+this report as the user manual; (6)~zoom slider on the monthly series (G0). The filters
+apply to every page.}{fig:overview}
+
+\subsubsection{Interaction}
+% TODO (review): name the lecture: a selection shared by all views = linked views, L9.
+The filter bar makes it possible to select flyways, set a year range and restrict the view
+to damaging strikes. The selection persists across pages. An example of this could be, a
+user who selects the Central flyway and 2010--2025 can move from the annual trend to the
+airport map and species comparison without reapplying either filter. Individual charts also
+have local controls. On the airport map (G6), users can colour airports by flyway or by the
+percentage of strikes involving damage (\cref{fig:g6}). The aircraft diagram (G11) switches
+between components struck and components damaged.
+
+\dashpair{g6-flyway.png}{g6-damaging.png}{G6, strikes per airport. Bubble area is
+proportional to the number of strikes. Left: coloured by flyway. Right: coloured by the
+percentage of strikes that caused damage (airports with at least 30 strikes).}{fig:g6}
+
+\subsubsection{Visual system}
+% TODO (review): mention the colour-blind check of the palette (L2a).
+We used blue for Pacific, orange for Central, pink for Mississippi and purple for Atlantic
+throughout the dashboard. Each flyway is represented by one state only. The labels show
+California (Pacific), Texas (Central), Illinois (Mississippi) and New York (Atlantic) as
+options. Mint identifies the series for all strikes in G1. In heatmaps, shades of mint
+encode quantities, with the legend indicating the value of each shade. We chose a dark
+background to make the coloured marks stand out. Bar charts start at zero so that bar
+length represents magnitude. Where two measures differ in scale, separate panels let readers
+compare trends without having to interpret two vertical axes~\cite{l7,l8a}.
+
+\subsubsection{Overview of visualisations}
+{\footnotesize
+\begin{longtable}{@{}p{0.07\linewidth}p{0.03\linewidth}p{0.13\linewidth}p{0.33\linewidth}p{0.36\linewidth}@{}}
+\caption{Graphs, the questions they answer, their visual encodings and the justification.}\label{tab:graphs}\\
+\toprule
+Graph & Q & Type & Visual encoding & Justification \\
+\midrule
+\endfirsthead
+\toprule
+Graph & Q & Type & Visual encoding & Justification \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+G0 & Q1 & Area chart & Month on x, count on y, zoom slider &
+  The filled area shows the volume of reports. A zoom slider lets users inspect shorter
+  intervals~\cite{l8b}. \\
+G1 & Q1 & Three line panels & Annual totals, damaging strikes and the percentage involving
+  damage share a time axis. &
+  Separate scales keep variation in the smaller series visible. The percentage shows how the
+  mix of reports changes~\cite{l7,l9}. \\
+G2 & Q1 & Line chart & One line per flyway, labelled at its endpoint. &
+  Readers can identify each series directly at the end of the line~\cite{l8a}. \\
+G3 & Q2 & Heatmap & Month and hour define each cell. Lightness encodes the count. &
+  Chronological order reveals recurring patterns. G3 excludes 34,452 reports (40.6\%) with
+  no recorded hour~\cite{l2a,l4}. \\
+G4 & Q2 & Small-multiple bars & Monthly counts appear as bars in one panel per flyway, with
+  a shared vertical scale. &
+  Equal bar heights represent equal counts across flyways, allowing direct comparison of
+  seasonal peaks~\cite{l8a,l9}. \\
+G5 & Q2 & Animated bubble map & Bubble size shows monthly totals at each airport. Each frame
+  covers one calendar month. &
+  A fixed scale lets users follow seasonal changes at individual airports~\cite{l2b}
+  (\cref{sec:g5}). \\
+G6 & Q3 & Bubble map & Bubble area shows strike count. Colour shows flyway or damage rate for
+  airports with at least 30 reports. &
+  Radius scales with $\sqrt{n}$ above a 2.5\,px minimum. Only the damage view excludes
+  airports below 30 reports~\cite{l7,l10}. \\
+G7a/b & Q3 & Two sorted bar charts & One chart shows counts by flight phase. The other shows
+  the percentage involving damage. &
+  Ranking each measure reveals which phases lead on frequency and which lead on damage
+  rate~\cite{l4,l9}. \\
+G8 & Q3 & Box plot & Height in feet above ground by phase. Each phase has at least 30
+  positive heights. &
+  Quartiles use $\log_{10}$ of positive heights. Whiskers extend to observations within
+  1.5\,IQR. Outlier dots are hidden~\cite{l7}. \\
+G9 & Q4 & AI-generated & Each species' shares of identified strikes and damaging strikes use
+  the same percentage scale. &
+  Aligned bars show whether a species accounts for a larger share of damaging strikes than of
+  all identified strikes~\cite{l4} (\cref{sec:g9}). \\
+G10 & Q4 & 100\% stacked bars & Each bar represents a wildlife size class. Ordered shades
+  show severity. Grey denotes ``None''. &
+  ``Uncertain'' (M?) falls between minor and substantial in the palette. Its exact severity
+  is unknown~\cite{l2a,l3}. \\
+G11 & Q5 & Custom D3 & Component lightness shows the percentage of strikes in which the part
+  was struck or damaged. &
+  The position of each part on the aircraft gives spatial context to the percentages
+  (\cref{sec:g11}). \\
+G12 & Q5 & Sorted bar chart & Bars show percentages of reports with known effects. The
+  subtitle gives the share with no effect. &
+  A single strike can have several effects. Separate bars allow categories to
+  overlap~\cite{l8a}. \\
+\end{longtable}}
+% NOTE for Christian: longtable needs \usepackage{longtable} in the preamble (lets Table 2
+% break across pages). If you'd rather not add it, wrap it in a table float with tabularx.
+
+\subsection{Must-have features}
+\begin{table}[H]\centering\small
+\caption{Must-have features. The dashboard contains 13 numbered visualisations. We count G7a
+and G7b as one pair and count the three panels in G1 as one visualisation.}\label{tab:musthaves}
+\begin{tabularx}{\linewidth}{@{}p{0.3\linewidth}X@{}}
+\toprule
+Project requirement & Implementation \\
+\midrule
+At least three chart types & Examples include line charts (G2), a heatmap (G3) and box plots
+  (G8). \\
+At least one animation & Airport map (G5, \cref{sec:g5}) and aircraft diagram (G11,
+  \cref{sec:g11}). \\
+Documented AI-generated chart & Species comparison (G9, \cref{sec:g9} and the About page). \\
+At least nine visualisations & G0--G12, listed in \cref{tab:graphs}. \\
+Dashboard link & Report front page and the opening paragraph of \cref{sec:dashboard}. \\
+% TODO (review): this row describes the repo, not the hand-in. Suggested: "Download manual
+% button in the navigation rail, on every page (Figure 1, item 5); serves this report."
+User manual download & The navigation button requires the report at
+  \texttt{dashboard/www/manual.pdf}. The reviewed repository lacks this file. \\
+Custom visualisation & Aircraft component diagram (G11, \cref{sec:g11}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Animated airport map}\label{sec:g5}
+Each of the 12 frames represents one calendar month. For example, the January frame combines
+reports from every January in the selected years at each airport (\cref{fig:g5}). This
+feature highlights seasonal patterns. Years with more reports contribute more to the totals,
+and longer months have more days in which strikes can occur, which the map does not
+correct for.
+
+\dashpair{g5-jan.png}{g5-aug.png}{G5, the animated airport map: the January and August frames.
+Every frame uses the same bubble scale and map extent, and the current month and its total
+are shown in the corner.}{fig:g5}
+
+% TODO: check that the AI mention matches the group's AI-use text in section 6.
+The largest airport-month sets a radius of 30 pixels. Other radii scale with the square root
+of the count, with a two-pixel minimum, suggested by AI during development, so that small airports
+stay visible. The map extent also stays fixed, and the current month remains visible. These
+choices makes it easier to track the same airport across frames. Users may still miss changes
+elsewhere on the map while following one airport~\cite{l2b,simons1997}. G4 complements the animation by
+showing all months side by side for each flyway~\cite{l8a}.
+
+\subsubsection{Aircraft component diagram}\label{sec:g11}
+% TODO: check that the AI mention matches the group's AI-use text in section 6.
+We designed the diagram ourselves, starting from a sketch in Figma, so that readers can
+locate each component on the airframe (\cref{fig:g11}). The D3 code was written with AI
+assistance. Before filtering, the diagram covers
+40,954 reports for aircraft in class A, mass classes 4 and 5, with two engines. The data
+does not record whether an aircraft is a commercial jet, so class, mass and engine count
+are our approximation. The two engine positions correspond to
+ENG1 and ENG2. In the struck view, each component's percentage is the share of eligible
+reports in which that component was hit.
+
+In the damaged view selection, the numerator counts reports of damage to that component. The
+denominator is the number of eligible reports for the displayed month or for all months
+combined. One strike can involve several components, so the percentages can add up to more
+than 100\%.
+
+\dashpair{g11-struck.png}{g11-damaged.png}{G11, the custom D3 aircraft diagram for 40,954
+strikes on class A aircraft of mass class 4--5 with two engines. Left: share of strikes that
+hit each part. Right: share that damaged it. The colour scale is fixed across months.}{fig:g11}
+
+To fulfil the requirement for animated visualizations, it's possible to play the sequence or
+select a month. Within each view, a fixed colour scale assigns the same shade to the same
+percentage across months. Larger parts such as wings may draw more attention than smaller
+parts with higher values. Hovering reveals the percentage, which follows the tooltip feature.
+An empty month displays zero for every part, so users should check the report count.
+
+\subsection{AI-generated graph}\label{sec:g9}
+% TODO (review): use the exact wording of Q4 from section 2.
+G9 addresses Q4 which species appear most often in strike reports, and how many of them also
+appear among the species involved in the highest number of damaging strikes?
+
+\subsubsection{Platform and prompts}
+On 14 December 2026, Christian Bendt Bendix tested two prompts in separate chats on claude.ai
+using Claude Opus 5.5 with Extra effort~\cite{claude}. The first run used the group's minimal prompt
+(Prompt 2), reproduced below.
+
+\begin{quote}\small
+I have a dataset of wildlife strikes on planes (FAA data, 4 US states, 1990-2025, about 85k
+rows). Columns:\\
+INDEX\_NR, INCIDENT\_YEAR, FLYWAY, SPECIES\_ID, SPECIES, SIZE, INDICATED\_DAMAGE
+(TRUE/FALSE), DAMAGE\_LEVEL\\[0.5em]
+make a graph in R that shows which species are hit most often and which ones cause the most
+damage
+\end{quote}
+
+For the second run, we adapted the Lecture 9 lab template~\cite{lab9} with help from Claude Code. The
+structured prompt (Prompt 1) specified column types, the shared Shiny filters, the echarts4r
+output, the colour palette and design guidelines. It suggested scatter plots for
+relationships but left the chart choice open. Both prompts and responses appear in
+\texttt{project-delivery/g9-ai-graph/log.md}.
+
+\subsubsection{Generated outputs}
+\Cref{fig:g9} compares the two outputs. The standalone ggplot2 chart uses blue bars for strike
+counts and orange segments for the percentage of strikes causing damage, split by severity,
+where the darker colour is substantial damage/destroyed and orange is minor damage. The
+25-report minimum applies only to eligibility for the damage ranking.
+
+The Shiny chart combines the ten most frequently reported species with the ten involved in
+the largest number of damaging strikes. It aligns the species names across two panels and uses
+grey for each species' share of identified strikes and green for its share of identified
+damaging strikes. The tooltip suppresses the within-species damage rate below 30 reports. The
+species can still appear in the ranking.
+
+% Caption corrected: the right image is the live dashboard on the FAA data, not a mock preview.
+\dashpair{g9-prompt2-preview.png}{g9.png}{Output of the minimal prompt (left: the AI's own
+preview on mock data, so the labels and values only illustrate the design) and of the
+structured prompt (right: G9 in the dashboard on the FAA data).}{fig:g9}
+
+\subsubsection{Critical evaluation and final implementation}
+The shared percentage scale makes it easy to compare the two bars for a species~\cite{l4}. A longer
+green bar means that the species accounts for a larger share of damaging strikes than of all
+identified strikes. The grey bars have lower contrast against the dark background, so the
+value labels are especially helpful. The title reports how many entries the two rankings share
+and updates when users change the filters.
+
+The minimal chart's separate scales suit its two units, counts and percentages. Its severity
+breakdown answers a question the structured chart leaves open. A scatter plot of frequency
+against damage rate would make the relationship between those variables easier to see, but the
+paired bars give a clearer comparison of the two rankings in Q4.
+
+We used the structured output. Its server code matches \texttt{prompt1\_answer\_code.R} line
+for line inside the AI-GENERATED markers in \texttt{app.R}. We set the card to full width and
+600 pixels in height, revised its heading and documented both prompts on the About page. One
+run per prompt gives us a basis for choosing between these outputs only.
+
+% TODO (review): 4.4 is ~1 page over the 5-page budget and overlaps Kasper's section 5
+% (Q4 results) and his "Dashboard effectiveness". Consider cutting 4.4.1 + Table 4 and
+% keeping two sentences of 4.4.2 (see notes/section4-cuts.md).
+\subsection{Validation and limitations}
+
+\subsubsection{Checking G9 against the source data}
+Of 84,789 reports, 4,798 (5.7\%) indicate damage. G9 excludes 32,551 reports (38.4\%) with
+unknown species labels. Of the 52,238 remaining reports, 2,910 indicate damage. Some labels
+refer to groups such as gulls. Four labels appear in both top-ten lists, including the
+mourning dove. \Cref{tab:dove} shows why its two bars differ.
+
+\begin{table}[H]\centering\small
+\caption{Mourning dove reports across all four states, 1990--2025.}\label{tab:dove}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Measure & Calculation & Result \\
+\midrule
+Share of identified strikes & $5{,}377 \div 52{,}238$ & 10.29\% \\
+Share of identified damaging strikes & $72 \div 2{,}910$ & 2.47\% \\
+Damage rate for mourning dove strikes & $72 \div 5{,}377$ & 1.34\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Interpreting filtered results}
+The ``Damaging strikes only'' filter removes all other reports before the charts calculate
+their percentages. Consequently, the damage KPI and the rates in G1, G6 and G7b reach 100\%
+wherever the denominator is positive. Both G9 panels then use the same denominator, as the
+subtitle warns. Leave this filter off to compare damage rates. Fixed titles such as the trend
+statement in G1 may also cease to describe a narrower selection.
+
+Airport counts depend on traffic and reporting practices. Estimating risk per flight would
+require flight counts for the same places and periods. Similarly, the hourly pattern in G3 and
+the rankings in G9 may be biased if missing times or unidentified species occur more often in
+particular circumstances.
+
+% TODO: fill in.
+\contribution{[Peter Wibroe Leth wrote this section and built the dashboard; Christian Bendt
+Bendix generated G9 \ldots]}
