@@ -18,3 +18,6 @@ deploy/.env
 
 # LaTeX build files (kept in a hidden folder by the Makefile)
 project-delivery/report/.build/
+
+# macOS Finder metadata
+.DS_Store

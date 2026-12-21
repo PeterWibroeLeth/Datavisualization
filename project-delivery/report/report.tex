@@ -1,339 +1,661 @@
 % =====================================================================
-%  DV_E26 Group 9: Wildlife Strikes on US Civil Aircraft
-%  Final report: layout file.
-%  Text is written in report-draft.docx and moved here when final.
-%  Compile with pdflatex (twice, so the table of contents and refs update),
-%  or upload this folder to Overleaf.
+%  DV_E26 Group 9: Wildlife Strikes on US Civil Aircraft -- final report
+%  Generated from report-draft.docx + section4-peter.tex (21 Dec 2026).
+%  Compile: pdflatex report.tex (run twice) | tectonic report.tex | Overleaf.
 % =====================================================================
 \documentclass[11pt,a4paper]{article}
 
-% ---------- Encoding, fonts --------------------------------------------
-\usepackage[utf8]{inputenc}
+% ---------- Encoding, fonts ----------------------------------------------
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[english]{babel}
 \usepackage{microtype}
 
-% ---------- Page layout ------------------------------------------------
-\usepackage[a4paper,margin=2.5cm]{geometry}
+% ---------- Page layout --------------------------------------------------
+\usepackage[a4paper,top=2.3cm,bottom=2.3cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
 \usepackage{setspace}
-\setstretch{1.1}
-\usepackage{parskip}            % space between paragraphs, no indent
+\setstretch{1.03}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.25}
+\usepackage{parskip}
+
+% ---------- Colours --------------------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+\definecolor{navy}{HTML}{0B2E4F}     % deep "aviation" navy for headings and rules
+\definecolor{sky}{HTML}{3A7CA5}      % lighter accent
+\definecolor{muted}{HTML}{5B6670}
+
+% ---------- Header / footer ------------------------------------------------
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\textsc{Wildlife Strikes on US Civil Aircraft}}
-\fancyhead[R]{\small DV\_E26 \textperiodcentered{} Group 9}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\sffamily\color{muted}Wildlife Strikes on US Civil Aircraft}
+\fancyhead[R]{\small\sffamily\color{muted}DV\_E26 \textperiodcentered{} Group 9}
+\fancyfoot[C]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrule}{{\color{navy}\hrule height 0.5pt}}
 
-% ---------- Headings ---------------------------------------------------
+% ---------- Headings (sans, navy) -----------------------------------------
 \usepackage{titlesec}
-\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
-\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
-\titlespacing*{\section}{0pt}{1.6em}{0.6em}
-\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.2em}
 
-% ---------- Tables, figures, lists -------------------------------------
+% ---------- Tables, figures, lists ----------------------------------------
 \usepackage{graphicx}
 \graphicspath{{figures/}}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage[font=small,labelfont={bf,sf,color=navy},skip=5pt]{caption}
 \usepackage{float}
+\usepackage{needspace}
 \usepackage{enumitem}
-\setlist{itemsep=0.2em,topsep=0.3em}
+\setlist{itemsep=0.15em,topsep=0.25em}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,calc}
 
-% ---------- Colour, links ----------------------------------------------
-\usepackage[dvipsnames]{xcolor}
+% ---------- Links ---------------------------------------------------------
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalise,noabbrev]{cleveref}
-\hypersetup{pdftitle={Wildlife Strikes on US Civil Aircraft},
-            pdfauthor={DV\_E26 Group 9}}
+\usepackage{xurl}
+\hypersetup{pdftitle={Wildlife Strikes on US Civil Aircraft},pdfauthor={DV\_E26 Group 9}}
 
-% ---------- Project macros ---------------------------------------------
-\newcommand{\dashboardlink}{\url{https://vps-7881.onecom-cloud.one}}
+% ---------- Project macros ------------------------------------------------
+\newcommand{\dashboardlink}{\href{https://vps-7881.onecom-cloud.one}{\texttt{vps-7881.onecom-cloud.one}}}
+\newcommand{\contribution}[1]{\par\nopagebreak[4]\vspace{0.3em}{\small\color{muted}\itshape Author contribution: #1}\par}
+\newcommand{\todo}[1]{{\color{BrickRed}\bfseries [#1]}}
 
-% Author contribution line, required under every section.
-\newcommand{\contribution}[1]{%
-  \par\vspace{0.4em}{\small\itshape Author contribution: #1}\par}
-
-% Figure with a visible placeholder box until the image file exists in figures/.
-%   \dashfig{file}{caption}{label}
+% Figure with a visible placeholder box until the image exists in figures/.
 \newcommand{\dashfig}[3]{%
   \begin{figure}[H]\centering
-    \IfFileExists{figures/#1}%
-      {\includegraphics[width=\linewidth]{#1}}%
-      {\fbox{\parbox[c][5cm][c]{0.95\linewidth}{\centering\small\ttfamily figures/#1\\(screenshot missing)}}}%
+    \IfFileExists{figures/#1}{\includegraphics[width=0.86\linewidth]{#1}}%
+      {\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\ttfamily #1 (missing)}}}%
     \caption{#2}\label{#3}
   \end{figure}}
+% Two screenshots side by side.
+\newcommand{\dashpair}[4]{%
+  \begin{figure}[H]\centering
+    \begin{minipage}[t]{0.49\linewidth}\centering
+      \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}%
+        {\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small\ttfamily #1 (missing)}}}%
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\linewidth}\centering
+      \IfFileExists{figures/#2}{\includegraphics[width=\linewidth]{#2}}%
+        {\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small\ttfamily #2 (missing)}}}%
+    \end{minipage}
+    \caption{#3}\label{#4}
+  \end{figure}}
 
-% =====================================================================
+\setcounter{tocdepth}{1}
+
 \begin{document}
-
-% =====================================================================
-%  METADATA PAGE: TO BE DELETED before hand-in.
-%  Delete everything from here down to "END OF METADATA PAGE".
-% =====================================================================
-\newgeometry{margin=1.5cm}
-\thispagestyle{empty}
-\pagenumbering{gobble}
-{\footnotesize
-\noindent\colorbox{BrickRed}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering\color{white}\bfseries\large
-  TO BE DELETED \textperiodcentered{} Project metadata for the writers, not part of the report}}
-
-\vspace{0.6em}
-\noindent\begin{minipage}[t]{0.485\linewidth}
-\textbf{\normalsize Hand-in}
-\begin{itemize}[leftmargin=1.2em]
-  \item One zip via Digital Exam: \textbf{DV\_E26\_group09.zip}
-  \item Contents: \textbf{report} (doubles as the dashboard manual), \textbf{all code}, \textbf{$\sim$2-minute demo video}
-  \item Deadline: \textbf{approx.\ end of December 2026} (exact date announced on itslearning)
-  \item Report PDF also goes to \texttt{dashboard/www/manual.pdf} (download button)
-\end{itemize}
-
-\textbf{\normalsize Format constraints}
-\begin{itemize}[leftmargin=1.2em]
-  \item \textbf{12--15 A4 pages, front page included} (this page excluded: delete it)
-  \item No other formatting rules
-  \item Front page: title, members \emph{with e-mails}, \textbf{percent-of-contribution table}
-  \item \textbf{Author contribution statement under every section}
-  \item Headings in this order: Abstract; 1 Background and Motivation; 2 Project Objectives;
-        3 Data (source + link, variables, records, processing); 4 Visualization/Dashboard
-        (Design, Must-Have Features); 5 Story/Results; 6 Conclusion/Discussion
-\end{itemize}
-
-\textbf{\normalsize Must-haves (one missing = project fails)}
-\begin{enumerate}[leftmargin=1.4em]
-  \item $\geq 3$ graph types
-  \item $\geq 1$ animated graph \hfill\emph{G5 map, G11}
-  \item 1 AI-generated graph: platform, \emph{prompts}, question it answers \hfill\emph{G9}
-  \item $\geq 9$ graphs, clear referenced images of design and interaction
-  \item Link to the dashboard in the report
-  \item Download the report as a manual from the dashboard
-  \item 1 unique custom visualization (e.g.\ D3) \hfill\emph{G11 D3 aircraft}
-\end{enumerate}
-
-\textbf{\normalsize Grading}
-\begin{itemize}[leftmargin=1.2em]
-  \item Project 65\,\% + written exam 35\,\% (early Jan, 90 min, 6--10 written questions)
-  \item Individual project grade $=$ PoC $\times$ G $/ 100$. Equal work $=$ \textbf{100 each}, not 33
-  \item Criteria: is the dashboard \emph{well documented}? Does it answer the questions
-        effectively? All must-haves? Design guidelines followed (L2, L4, L7, L8)?
-        Good interactivity (L8b, L9)?
-\end{itemize}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\linewidth}
-\textbf{\normalsize Project facts}
-\begin{itemize}[leftmargin=1.2em]
-  \item Group 9: Christian Bendt Bendix, Peter Wibroe Leth, Kasper Mandal Stehning
-  \item Teacher: Parisa Niloofar. Course: Data Visualization, SDU, E26
-  \item Data: FAA National Wildlife Strike Database (357,341 rows $\times$ 102 cols).
-        Subset TX/CA/NY/IL, 1990--2025: \textbf{84,789 rows}
-  \item Dashboard (R Shiny): \dashboardlink
-  \item Overarching question: \emph{When, where and how does wildlife strike civil aircraft
-        in the US, and has the problem grown, or are we better at reporting it?}
-\end{itemize}
-
-\textbf{\normalsize Questions $\rightarrow$ graphs}
-
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-Q1 Trend & G1 strikes/year, all vs damaging; G2 per year by flyway \\
-Q2 When & G3 month $\times$ hour heatmap; G4 month per flyway; G5 animated map \\
-Q3 Where & G6 airport map; G7 phase of flight; G8 height by phase \\
-Q4 Wildlife & G9 species vs damage rate (AI); G10 size $\times$ damage level \\
-Q5 Aircraft & G11 custom D3 aircraft; G12 effect on flight \\
-Extra & G0 strikes per month with zoom; KPI cards \\
-\bottomrule
-\end{tabularx}
-
-\textbf{\normalsize Constraints from feedback and decisions}
-\begin{itemize}[leftmargin=1.2em]
-  \item \textbf{Teacher: variable types in the proposal were wrong.} Use only the four
-        L3 types (numerical continuous/discrete, categorical nominal/ordinal), one
-        type per variable. See \texttt{dataset-codebook.md}
-  \item Report unknowns (OPERATOR, WARNED, species) as missing, and give their share
-  \item DAMAGE\_LEVEL ``M?'' kept as its own level ``Uncertain''
-  \item Document the clean-up: Python script (not R/Excel), fixed coordinates for
-        KDRT and LL10, the old map-size bug as a lesson learned
-  \item AI policy (proposal \S6): AI for debugging and sparring; analysis and text are
-        our own. Only G9 is AI-generated, prompts logged verbatim
-  \item Justify every encoding with course theory and name the lecture
-  \item Every graph traces to a question; numbered, captioned figures referenced in text
-\end{itemize}
-
-\textbf{\normalsize Workflow}
-\begin{itemize}[leftmargin=1.2em]
-  \item Write in \texttt{report-draft.docx}; move final text into \texttt{report.tex}
-  \item Screenshots in \texttt{figures/}; \verb|\dashfig| shows a box until a file exists
-  \item Before hand-in: delete this page, check the page count, test the link in a
-        private window
-\end{itemize}
-\end{minipage}
-}
-\restoregeometry
-\clearpage
-% ======================= END OF METADATA PAGE ==========================
-
 % =====================================================================
 %  FRONT PAGE
 % =====================================================================
-\pagenumbering{arabic}
-\setcounter{page}{1}
-\thispagestyle{empty}
-\begin{center}
-  \vspace*{0.5cm}
-  \includegraphics[width=4.5cm]{sdu-logo.png}\par
-  \vspace{1.2cm}
-  {\small\scshape Data Visualization (DV\_E26) \textperiodcentered{} Fall 2026\par}
-  \vspace{1.6cm}
-  {\rule{\linewidth}{0.6pt}\par\vspace{0.6cm}}
-  {\Huge\bfseries Wildlife Strikes on US Civil Aircraft\par}
-  \vspace{0.4cm}
-  {\Large When, where and how wildlife strikes aircraft, 1990--2025\par}
-  {\vspace{0.6cm}\rule{\linewidth}{0.6pt}\par}
-  \vspace{1.5cm}
+\begin{titlepage}
+\newgeometry{margin=2.4cm}
+\sffamily
+\noindent\begin{minipage}{0.5\linewidth}
+  \includegraphics[height=1.5cm]{sdu-logo.png}
+\end{minipage}\hfill
+\begin{minipage}{0.45\linewidth}\raggedleft\small\color{muted}
+  Data Visualization (DV\_E26)\\Fall 2026\\University of Southern Denmark
+\end{minipage}
 
-  {\large Group 9\par}
-  \vspace{0.6cm}
-  \begin{tabular}{ll}
-    Christian Bendt Bendix & \texttt{[e-mail]} \\
-    Peter Wibroe Leth      & \texttt{[e-mail]} \\
-    Kasper Mandal Stehning & \texttt{[e-mail]} \\
+\vspace{3.2cm}
+{\color{sky}\small\bfseries\MakeUppercase{Final project report \textperiodcentered{} Group 9}}\par
+\vspace{0.4cm}
+{\color{navy}\fontsize{30}{36}\selectfont\bfseries Wildlife Strikes on\\[2pt] US Civil Aircraft\par}
+\vspace{0.5cm}
+{\Large\color{muted} When, where and how wildlife strikes aircraft, 1990--2025\par}
+
+\vspace{1.1cm}
+% A flight path across the four migration flyways (west to east).
+\begin{tikzpicture}
+  \draw[navy, line width=0.9pt, dash pattern=on 5pt off 4pt]
+    (0,0) .. controls (3.5,1.1) and (11,1.1) .. (15.6,0);
+  \foreach \x/\y/\n in {1.3/0.42/Pacific, 5.2/0.80/Central, 9.4/0.82/Mississippi, 13.6/0.50/Atlantic}{
+    \fill[white] (\x,\y) circle (3.2pt);
+    \draw[navy, line width=0.9pt] (\x,\y) circle (3.2pt);
+    \node[below=5pt, font=\sffamily\scriptsize, text=muted] at (\x,\y) {\n};
+  }
+  \fill[navy] (15.6,0) circle (2.2pt);
+  \fill[navy] (0,0) circle (2.2pt);
+\end{tikzpicture}
+
+\vfill
+\begin{minipage}[t]{0.55\linewidth}
+  {\color{navy}\bfseries Group members}\par\vspace{0.3em}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    Christian Bendt Bendix & \texttt{chrjo24@student.sdu.dk} \\
+    Peter Wibroe Leth & \texttt{pelet24@student.sdu.dk} \\
+    Kasper Mandal Stehning & \texttt{kaste20@student.sdu.dk} \\
   \end{tabular}
-
-  \vspace{1.5cm}
-  {\large\bfseries Percent of contribution\par}
-  \vspace{0.3cm}
-  \begin{tabular}{lc}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}
+  {\color{navy}\bfseries Percent of contribution}\par\vspace{0.3em}
+  \small
+  \begin{tabular}{@{}lr@{}}
     \toprule
-    Student & Percent of contribution (PoC) \\
+    Student & PoC \\
     \midrule
-    Christian Bendt Bendix & [ ] \\
-    Peter Wibroe Leth      & [ ] \\
-    Kasper Mandal Stehning & [ ] \\
+    Christian Bendt Bendix & 100 \\
+    Peter Wibroe Leth & 100 \\
+    Kasper Mandal Stehning & 100 \\
     \bottomrule
   \end{tabular}
+\end{minipage}
 
-  \vfill
-  Dashboard: \dashboardlink\\[0.3em]
-  Teacher: Parisa Niloofar \hfill Submitted: [date] December 2026
+\vspace{1.2cm}
+{\color{navy}\rule{\linewidth}{0.6pt}}\par\vspace{0.2em}
+\small\color{muted}
+Dashboard: \dashboardlink \hfill Teacher: Parisa Niloofar \hfill Submitted: 21 December 2026
+\restoregeometry
+\end{titlepage}
+
+% =====================================================================
+%  ABSTRACT, CONTENTS, CONTRIBUTIONS
+% =====================================================================
+\setcounter{page}{2}
+\vspace*{\stretch{0.4}}
+\begin{center}
+\begin{minipage}{0.88\linewidth}
+{\sffamily\bfseries\color{navy}Abstract}\par\vspace{0.3em}
+Birds and other wildlife strike aircraft on a daily basis. Is the problem getting worse though? Using the FAA National Wildlife Strike Database we looked at 84,789 strikes reported between 1990 and 2025 in four states (one on each of the four North American migration flyways: CA, TX, IL and NY). We created an interactive R Shiny dashboard with 13 graphs including an animated airport map, an AI-generated species comparison and a bespoke D3 diagram showing where the strikes occurred. Shared filters allow the user to drill down into the data to see when, where and how the strikes happen. The number of reported strikes has increased more than 7-fold, although the proportion of those that caused damage has dropped from 12.8\% in the 1990s to 3.6\% in the 2020s which suggests it's simply a case of better reporting rather than the problem being worse. Almost half of all strikes occur from July through to October with just under half of all strikes happening on approach. Large animals are far more likely to cause damage than small birds. Over 90\% of strikes have no effect on the flight at all.
+\end{minipage}
 \end{center}
+
+\vspace*{\stretch{1}}
+{\hypersetup{linkcolor=black}\tableofcontents}
+
+\vspace*{\stretch{1}}
+{\sffamily\bfseries\color{navy}Author contributions}\par\vspace{0.2em}
+{\small\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Part & Contributor(s) \\
+\midrule
+Project proposal & All three \\
+Data cleaning (data-prep/clean\_data.py) & Peter Wibroe Leth \\
+Dashboard, graphs G0--G8 and G10--G12 & Peter Wibroe Leth \\
+Custom D3 aircraft diagram (G11) & Peter Wibroe Leth \\
+AI-generated graph (G9) & Christian Bendt Bendix \\
+Hosting and deployment (VPS) & Peter Wibroe Leth \\
+Report setup (Word draft and LaTeX layout) & Christian Bendt Bendix \\
+1 Background and Motivation & Christian Bendt Bendix \\
+2 Project Objectives & Christian Bendt Bendix \\
+3 Data & Christian Bendt Bendix \\
+4 Visualization and Dashboard & Peter Wibroe Leth (G9: Christian Bendt Bendix) \\
+5 Story and Results & Kasper Mandal Stehning \\
+6 Conclusion and Discussion & Kasper Mandal Stehning \\
+Abstract & Christian Bendt Bendix \\
+Presentation (4 Dec 2026) & All three \\
+Demo video & \todo{to decide} \\
+\bottomrule
+\end{tabularx}}
+\vspace*{\stretch{0.6}}
 \clearpage
 
-% =====================================================================
-%  ABSTRACT AND CONTENTS
-% =====================================================================
-\begin{abstract}
-\noindent [Briefly describe the data and the main achievements of the visualizations.]
-\end{abstract}
-
-\tableofcontents
-\clearpage
 
 % =====================================================================
-\section{Background and Motivation}\label{sec:background}
-[Motivation and reasons for choosing the project, and the background or research
-interests that influenced the decision.]
+\needspace{6\baselineskip}\section{Background and Motivation}\label{sec:background}
+On 15th January 2009 US Airways Flight 1549 struck a flock of Canada geese very shortly after takeoff from LaGuardia in New York. Both engines lost almost all their thrust and the aircraft made an emergency landing on the Hudson River in their Airbus A320~\cite{ntsb2010}. All 155 people on board survived. It was a stark reminder of just how dangerous a small number of birds can be to a modern airliner.
 
-\contribution{[who wrote / did what].}
+Accidents of this type are rare, but bird strikes are not. The FAA National Wildlife Strike Database contains 319,047 reports of wildlife strikes involving civil aircraft in the US from 1990 to 2024 (including 22,372 in 2024 alone~\cite{faa2024}). One very notable trend is that the number of reported strikes per 100,000 aircraft movements has tripled between 2000 and 2024, while the number of damaging strikes has remained essentially constant~\cite{faa2024}. The increase could be due to a genuine increase in the number of strikes, or to increased reporting (or both). The database is purely observational so it can only show you patterns and associations, not causes~\cite{l3}. That said, the patterns it does show can be used to evaluate which of the various explanations is most consistent with the data.
 
+We wanted to know where aircraft and wildlife come into contact: which airports and areas have clusters of strikes, whether the strikes are seasonal (i.e. follow the migration patterns of the wildlife), when during the flight they occur and which part of the aircraft is struck. The FAA records all of that for each strike they are notified of, so the database is very well suited to visualization. A lot of the variables in the database are time and place variables (date, time of day, airport location etc) so maps, time series and heatmaps are all very appropriate for the type of analysis we wanted to do. A table of 85k records can make it very difficult to see the patterns that are there and summary statistics alone can be very misleading (as Anscombe's quartet so clearly shows~\cite{l1}). The power of visualisation is that it allows us to explore questions that we haven't even quite formed yet and to communicate what we find~\cite{l1}.
+
+North American birds migrate along four main flyways (the Pacific, the Central, the Mississippi and the Atlantic). To compare these we've selected one state from each (California, Texas, Illinois and New York) which gives us a good spread of climates and migration routes. We're looking at the period 1990 to 2025 (the 2026 data wasn't complete when we got it). We've then built an interactive R Shiny dashboard that allows the reader to filter the data and go on to ask their own questions rather than just read our conclusions.
+
+\contribution{Christian Bendt Bendix wrote this section.}
 % =====================================================================
-\section{Project Objectives}\label{sec:objectives}
-[Overarching question, then the questions and sub-questions the visualizations answer.]
 
-\begin{enumerate}[label=\textbf{Q\arabic*}]
-  \item Trend: [question]
-  \item When: [question]
-  \item Where: [question]
-  \item Wildlife: [question]
-  \item On the aircraft: [question]
-\end{enumerate}
+\needspace{6\baselineskip}\section{Project Objectives}\label{sec:objectives}
+Our big question is this: when, where and how does wildlife strike civil aircraft in the US and has the problem actually increased or are we just much better at reporting it? We've broken it down into five questions, one for each page of the dashboard. Each of those questions implies a task (e.g. look at a trend, compare groups, rank them) which in turn informed our choice of graph~\cite{munzner,l9}.
 
-\contribution{[who wrote / did what].}
+\begin{description}[leftmargin=1.2em,itemsep=0.2em,font=\sffamily\bfseries\color{navy}]
+  \item[Q1 Trend:] How has the number of reported strikes changed from 1990 to 2025? Do the damaging strikes follow the same trend? Is the proportion of damaging strikes changing? Are the four flyways growing in parallel?
+  \item[Q2 When:] In which months and at what times of day do the strikes occur? Do the peaks correspond to bird migration? Are the seasonal patterns different between the flyways?
+  \item[Q3 Where:] Which airports, regions and flight phases see the most strikes and at what heights? Are the phases with the most strikes also the ones with the highest proportion of damage?
+  \item[Q4 Wildlife:] Which species are hit the most and which are the most dangerous? Is there any association between the size of the animal and the level of damage?
+  \item[Q5 On the aircraft:] Which parts of a commercial aircraft are struck and damaged most frequently and what does a strike mean for the flight?
+\end{description}
+Beyond the answers we wanted to find out how to take a large public dataset and turn it into a dashboard that adheres to the design principles from the course and how to build a bespoke visualisation in D3. \cref{tab:graphs} in \cref{sec:dashboard} maps each of the questions to the graphs that answer them.
 
+\contribution{Christian Bendt Bendix wrote this section.}
 % =====================================================================
-\section{Data}\label{sec:data}
+
+\needspace{6\baselineskip}\section{Data}\label{sec:data}
+This section describes where our data comes from, what it contains and how we prepared it for the dashboard.
 
 \subsection{Source}
-[Source and link.]
+Our data is from the FAA National Wildlife Strike Database (\url{https://wildlife.faa.gov})~\cite{faadb}. Reporting is voluntary with reports being submitted by pilots, airports, airlines and so on. We received an Excel export of the full database on 8 October 2026 which had 357,341 records and 102 variables, covering the period from 1 January 1990 to 2 October 2026. The names of the individuals who reported the strikes were already redacted. The FAA's field list was our codebook.
 
 \subsection{Description}
-[Relevant variables, number of records, special features.]
+The data is a flat table with one row per reported strike~\cite{l3}. We've retained the four states that represent the migration flyways (\cref{sec:background}) and the years 1990 to 2025 (2026 being incomplete). That gives us 84,789 records (Texas 30,743; California 24,115; New York 16,112; Illinois 13,819). No further rows were dropped during cleaning and 67 of the 102 variables have been retained. \cref{tab:variables} shows the variables used in the dashboard.
 
-\begin{table}[H]
-  \centering\small
-  \caption{Variables used in the dashboard and their types.}\label{tab:variables}
-  \begin{tabularx}{\linewidth}{@{}lXll@{}}
-    \toprule
-    Variable & Meaning & Type & Missing (\%) \\
-    \midrule
-    {[VARIABLE]} & [meaning] & [categorical nominal] & [0.0] \\
-    \bottomrule
-  \end{tabularx}
+In our proposal we had some incorrect variable types. We'd used labels that weren't in the course vocabulary at all (e.g. ``binary flag'', ``spatial'') and we'd grouped several variables under one combined type. \cref{tab:variables} uses only the four types from L3~\cite{l3}. Yes/no flags are categorical nominal. Codes that look like numbers (e.g. airport codes) are nominal as well since you can't do any meaningful arithmetic on them. Classes that have a natural order (e.g. animal size, aircraft mass class) are categorical ordinal.
+
+The data has a few special features. A number of the variables have missing values (particularly in the older records) with the time of the strike missing in 40.6\% of the records and height missing in 45.5\%. In 38.4\% of the strikes the species is simply recorded as 'unknown bird'. Height is 0ft (on the ground) in 41.9\% of the strikes where a height is known. EFFECT can have multiple values in a single cell. Only 5.7\% of the strikes resulted in damage. The database contains no counts of aircraft movements so we can show raw counts but not strike rates per flight~\cite{l7}.
+
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.6}
+\caption{Variables used in the dashboard, their types and the share of missing values (n = 84,789).}\label{tab:variables}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright}p{0.23\linewidth}X>{\raggedright}p{0.19\linewidth}>{\raggedright}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}@{}}
+\toprule
+\textrm{\textbf{Variable}} & \textbf{Meaning} & \textbf{Type (L3)} & \textbf{Missing (\%)} & \textbf{Used in} \\
+\midrule
+INCIDENT\_DATE & Date of the strike & numerical continuous & 0.0 & G0, filter \\
+INCIDENT\_YEAR & Year & numerical discrete & 0.0 & G1, G2, filter \\
+INCIDENT\_MONTH & Month (1--12) & categorical ordinal & 0.0 & G3, G4, G5, G11 \\
+HOUR & Hour of the strike (0--23), from TIME & numerical discrete & 40.6 & G3 \\
+AIRPORT\_ID, AIRPORT & Airport code and name & categorical nominal & 0.0 & G5, G6 \\
+LATITUDE, LONGITUDE & Airport position (degrees) & numerical continuous & 0.0 & G5, G6 \\
+STATE $\rightarrow$ FLYWAY & State, and its flyway & categorical nominal & 0.0 & G2, G4, filter \\
+AC\_CLASS & Aircraft class & categorical nominal & 33.0 & G11 \\
+AC\_MASS & Aircraft mass class (1--5) & categorical ordinal & 33.0 & G11 \\
+NUM\_ENGS & Number of engines & numerical discrete & 33.1 & G11 \\
+PHASE\_OF\_FLIGHT & Phase of flight & categorical nominal & 32.9 & G7, G8 \\
+HEIGHT & Feet above ground & numerical continuous & 45.5 & G8 \\
+SPECIES & Species struck & categorical nominal & 0.0 (38.4 unknown) & G9 \\
+SIZE & Animal size (small \textless{} medium \textless{} large) & categorical ordinal & 11.1 & G10 \\
+INDICATED\_DAMAGE & Any damage (yes/no) & categorical nominal & 0.0 & G1, G6, G7, G9, filter \\
+DAMAGE\_LEVEL & None \textless{} Minor \textless{} Uncertain \textless{} Substantial \textless{} Destroyed & categorical ordinal & 40.2 & G10 \\
+STR\_*, DAM\_* & Part struck / damaged (yes/no, one per part) & categorical nominal & 0.0 & G11 \\
+EFFECT & Effect on the flight (several values allowed) & categorical nominal & 49.3 & G12 \\
+\bottomrule
+\end{tabularx}
 \end{table}
-
 \subsection{Data processing}
-[Clean-up steps and techniques.]
+We did the clean up in a Python script (\texttt{data-prep/clean\_data.py}) which is included in the code. It runs these steps:
 
-\contribution{[who wrote / did what].}
+\begin{enumerate}
+  \item Filtered on state and year and kept 67 variables. Dropped the constant columns (the redacted reporter names), columns that were more than 95\% missing, the free text fields and the duplicate identifiers.
+  \item Fixed the storage types. Dates which had been stored as text have now been converted to real dates. The hour of the strike has been extracted from the time text (with blank cells indicating missing). The 0/1 flags have been converted to TRUE/FALSE and AC\_MASS and NUM\_STRUCK have become ordered classes.
+  \item Turned the N, M, M?, S and D damage codes into an ordered scale. M? is ``minor or substantial, uncertain'' and we've left that as its own category ``Uncertain''.
+  \item Recoded the hidden unknowns (e.g. ``UNKNOWN'' for the operator) as missing so they aren't counted as a category. We do still report the size of those shares.
+  \item Derived FLYWAY from STATE and a flag indicating whether the species is known.
+  \item Fixed the wrong coordinates. Two of the airports had the wrong positions in the export (KDRT at Del Rio TX was in Iowa and LL10 at Naper Aero Club IL was in Oregon). We corrected those from FAA reference points and checked every airport against the boundaries of its state.
+\end{enumerate}
+The dashboard splits the multi-valued EFFECT cells and restructures the part-struck flags prior to plotting. The script also produces a summary of the row counts and missing values (in \texttt{data-prep/clean\_summary.txt}).
 
+\contribution{Christian Bendt Bendix wrote this section. Peter Wibroe Leth wrote the cleaning script (\texttt{data-prep/clean\_data.py}) that it describes.}
 % =====================================================================
-\section{Visualization and Dashboard}\label{sec:dashboard}
-The dashboard is available at \dashboardlink.
+\needspace{6\baselineskip}\section{Visualization and Dashboard}\label{sec:dashboard}
+The dashboard is available at \dashboardlink. We built the application in R Shiny~\cite{shiny} and
+used bslib~\cite{bslib} for the page layout, echarts4r~\cite{echarts4r} for the charts and
+Leaflet~\cite{leaflet} for the interactive
+maps. We integrated a custom D3~\cite{d3} aircraft diagram into Shiny through r2d3~\cite{r2d3}.
 
 \subsection{Design}
-[How the data is displayed, with the visual encodings justified.]
+The dashboard is organised around the five questions from \cref{sec:objectives}. This section describes its structure, interaction and visual system, and gives an overview of all graphs.
 
-\dashfig{overview.png}{[Caption describing the view and what it shows.]}{fig:overview}
+\subsubsection{Structure}
+Each research question has its own page. \textbf{Overview (Q1)} shows how reported strikes
+have changed over time. \textbf{When (Q2)} covers seasonal and hourly patterns, while
+\textbf{Where (Q3)} covers airports, flight phases and altitude. \textbf{Wildlife (Q4)}
+compares species and animal sizes. \textbf{Consequences (Q5)} examines aircraft components
+and effects on flight. Lastly, the \textbf{About page} documents how we generated and
+evaluated G9.
+
+The Overview page follows Shneiderman's principle~\cite{shneiderman1996} of providing an overview before users
+zoom, filter and request details (\cref{fig:overview}). Our key performance indicator (KPI)
+cards summarise the total number of reported strikes, each flyway's share and the percentage
+of strikes involving damage by decade. Users can zoom in on the monthly series (G0), compare
+trends (G1) and follow individual flyways over time (G2). Additionally, tooltips provide
+exact values or explanations.
+
+\dashfig{overview-annotated.png}{The Overview page. (1)~Navigation, one page per question;
+(2)~flyway and year filters; (3)~``Damaging only'' switch; (4)~KPI cards; (5)~download of
+this report as the user manual; (6)~zoom slider on the monthly series (G0). The filters
+apply to every page.}{fig:overview}
+
+\subsubsection{Interaction}
+The filter bar makes it possible to select flyways, set a year range and restrict the view
+to damaging strikes. The selection persists across pages. An example of this could be, a
+user who selects the Central flyway and 2010--2025 can move from the annual trend to the
+airport map and species comparison without reapplying either filter. Individual charts also
+have local controls. On the airport map (G6), users can colour airports by flyway or by the
+percentage of strikes involving damage (\cref{fig:g6}). The aircraft diagram (G11) switches
+between components struck and components damaged.
+
+\dashpair{g6-flyway.png}{g6-damaging.png}{G6, strikes per airport. Bubble area is
+proportional to the number of strikes. Left: coloured by flyway. Right: coloured by the
+percentage of strikes that caused damage (airports with at least 30 strikes).}{fig:g6}
+
+\subsubsection{Visual system}
+We used blue for Pacific, orange for Central, pink for Mississippi and purple for Atlantic
+throughout the dashboard. Each flyway is represented by one state only. The labels show
+California (Pacific), Texas (Central), Illinois (Mississippi) and New York (Atlantic) as
+options. Mint identifies the series for all strikes in G1. In heatmaps, shades of mint
+encode quantities, with the legend indicating the value of each shade. We chose a dark
+background to make the coloured marks stand out. Bar charts start at zero so that bar
+length represents magnitude. Where two measures differ in scale, separate panels let readers
+compare trends without having to interpret two vertical axes~\cite{l7,l8a}.
+
+\subsubsection{Overview of visualisations}
+{\footnotesize\renewcommand{\arraystretch}{1.45}
+\begin{longtable}{@{}p{0.07\linewidth}p{0.03\linewidth}p{0.13\linewidth}p{0.33\linewidth}p{0.36\linewidth}@{}}
+\caption{Graphs, the questions they answer, their visual encodings and the justification.}\label{tab:graphs}\\
+\toprule
+Graph & Q & Type & Visual encoding & Justification \\
+\midrule
+\endfirsthead
+\toprule
+Graph & Q & Type & Visual encoding & Justification \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+G0 & Q1 & Area chart & Month on x, count on y, zoom slider &
+  The filled area shows the volume of reports. A zoom slider lets users inspect shorter
+  intervals~\cite{l8b}. \\
+G1 & Q1 & Three line panels & Annual totals, damaging strikes and the percentage involving
+  damage share a time axis. &
+  Separate scales keep variation in the smaller series visible. The percentage shows how the
+  mix of reports changes~\cite{l7,l9}. \\
+G2 & Q1 & Line chart & One line per flyway, labelled at its endpoint. &
+  Readers can identify each series directly at the end of the line~\cite{l8a}. \\
+G3 & Q2 & Heatmap & Month and hour define each cell. Lightness encodes the count. &
+  Chronological order reveals recurring patterns. G3 excludes 34,452 reports (40.6\%) with
+  no recorded hour~\cite{l2a,l4}. \\
+G4 & Q2 & Small-multiple bars & Monthly counts appear as bars in one panel per flyway, with
+  a shared vertical scale. &
+  Equal bar heights represent equal counts across flyways, allowing direct comparison of
+  seasonal peaks~\cite{l8a,l9}. \\
+G5 & Q2 & Animated bubble map & Bubble size shows monthly totals at each airport. Each frame
+  covers one calendar month. &
+  A fixed scale lets users follow seasonal changes at individual airports~\cite{l2b}
+  (\cref{sec:g5}). \\
+G6 & Q3 & Bubble map & Bubble area shows strike count. Colour shows flyway or damage rate for
+  airports with at least 30 reports. &
+  Radius scales with $\sqrt{n}$ above a 2.5\,px minimum. Only the damage view excludes
+  airports below 30 reports~\cite{l7,l10}. \\
+G7a/b & Q3 & Two sorted bar charts & One chart shows counts by flight phase. The other shows
+  the percentage involving damage. &
+  Ranking each measure reveals which phases lead on frequency and which lead on damage
+  rate~\cite{l4,l9}. \\
+G8 & Q3 & Box plot & Height in feet above ground by phase. Each phase has at least 30
+  positive heights. &
+  Quartiles use $\log_{10}$ of positive heights. Whiskers extend to observations within
+  1.5\,IQR. Outlier dots are hidden~\cite{l7}. \\
+G9 & Q4 & AI-generated & Each species' shares of identified strikes and damaging strikes use
+  the same percentage scale. &
+  Aligned bars show whether a species accounts for a larger share of damaging strikes than of
+  all identified strikes~\cite{l4} (\cref{sec:g9}). \\
+G10 & Q4 & 100\% stacked bars & Each bar represents a wildlife size class. Ordered shades
+  show severity. Grey denotes ``None''. &
+  ``Uncertain'' (M?) falls between minor and substantial in the palette. Its exact severity
+  is unknown~\cite{l2a,l3}. \\
+G11 & Q5 & Custom D3 & Component lightness shows the percentage of strikes in which the part
+  was struck or damaged. &
+  The position of each part on the aircraft gives spatial context to the percentages
+  (\cref{sec:g11}). \\
+G12 & Q5 & Sorted bar chart & Bars show percentages of reports with known effects. The
+  subtitle gives the share with no effect. &
+  A single strike can have several effects. Separate bars allow categories to
+  overlap~\cite{l8a}. \\
+\end{longtable}}
 
 \subsection{Must-have features}
-[Each must-have, with referenced images of the key design and interaction elements.]
+\Cref{tab:musthaves} lists the seven must-have features and where the dashboard meets each of them. The animated map and the custom aircraft diagram are described in more detail below.
 
-\subsubsection*{AI-generated graph (G9)}
-% Source: ../g9-ai-graph/log.md. Full prompts and answers go in the zip, not here.
-\textbf{Question answered.} [Q4: Which species are struck most often, and are those the
-same species that cause damage?]
+\begin{table}[H]\centering\small\renewcommand{\arraystretch}{1.5}
+\caption{Must-have features. The dashboard contains 13 numbered visualisations. We count G7a
+and G7b as one pair and count the three panels in G1 as one visualisation.}\label{tab:musthaves}
+\begin{tabularx}{\linewidth}{@{}p{0.3\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Project requirement & Implementation \\
+\midrule
+At least three chart types & Examples include line charts (G2), a heatmap (G3) and box plots
+  (G8). \\
+At least one animation & Airport map (G5, \cref{sec:g5}) and aircraft diagram (G11,
+  \cref{sec:g11}). \\
+Documented AI-generated chart & Species comparison (G9, \cref{sec:g9} and the About page). \\
+At least nine visualisations & G0--G12, listed in \cref{tab:graphs}. \\
+Dashboard link & Report front page and the opening paragraph of \cref{sec:dashboard}. \\
+User manual download & The navigation button requires the report at
+  \texttt{dashboard/www/manual.pdf}. \\
+Custom visualisation & Aircraft component diagram (G11, \cref{sec:g11}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\textbf{Platform and prompts.} [Tool, model, date, who sent the prompts.] Following the
-lecture~9 lab, we sent a minimal and a structured prompt and compared the outputs.
-[Quote the minimal prompt in full; summarise the structured prompt's sections.]
-The full prompts and answers are in the submitted code folder
-(\texttt{g9-ai-graph/log.md}).
+\subsubsection{Animated airport map}\label{sec:g5}
+Each of the 12 frames represents one calendar month. For example, the January frame combines
+reports from every January in the selected years at each airport (\cref{fig:g5}). This
+feature highlights seasonal patterns. Years with more reports contribute more to the totals,
+and longer months have more days in which strikes can occur, which the map does not
+correct for.
 
-\dashfig{g9-prompt-comparison.png}{[Output of the minimal prompt (left) and the structured
-prompt (right).]}{fig:g9-compare}
+\dashpair{g5-jan.png}{g5-aug.png}{G5, the animated airport map: the January and August frames.
+Every frame uses the same bubble scale and map extent, and the current month and its total
+are shown in the corner.}{fig:g5}
 
-\textbf{Critique.} [What each output got right and wrong: unknown species, log scale,
-minimum count, labels, colour; tie each point to a lecture.]
+The largest airport-month sets a radius of 30 pixels. Other radii scale with the square root
+of the count, with a two-pixel minimum, suggested by AI during development, so that small airports
+stay visible. The map extent also stays fixed, and the current month remains visible. These
+choices makes it easier to track the same airport across frames. Users may still miss changes
+elsewhere on the map while following one airport~\cite{l2b,simons1997}. G4 complements the animation by
+showing all months side by side for each flyway~\cite{l8a}.
 
-\textbf{Final version.} [Which output went into the dashboard and every change made by
-hand, or ``none''.]
+\subsubsection{Aircraft component diagram}\label{sec:g11}
+We designed the diagram ourselves, starting from a sketch in Figma, so that readers can
+locate each component on the airframe (\cref{fig:g11}). The D3 code was written with AI
+assistance. Before filtering, the diagram covers
+40,954 reports for aircraft in class A, mass classes 4 and 5, with two engines. The data
+does not record whether an aircraft is a commercial jet, so class, mass and engine count
+are our approximation. The two engine positions correspond to
+ENG1 and ENG2. In the struck view, each component's percentage is the share of eligible
+reports in which that component was hit.
 
-\contribution{[who wrote / did what].}
+In the damaged view selection, the numerator counts reports of damage to that component. The
+denominator is the number of eligible reports for the displayed month or for all months
+combined. One strike can involve several components, so the percentages can add up to more
+than 100\%.
+
+\dashpair{g11-struck.png}{g11-damaged.png}{G11, the custom D3 aircraft diagram for 40,954
+strikes on class A aircraft of mass class 4--5 with two engines. Left: share of strikes that
+hit each part. Right: share that damaged it. The colour scale is fixed across months.}{fig:g11}
+
+To fulfil the requirement for animated visualizations, it's possible to play the sequence or
+select a month. Within each view, a fixed colour scale assigns the same shade to the same
+percentage across months. Larger parts such as wings may draw more attention than smaller
+parts with higher values. Hovering reveals the percentage, which follows the tooltip feature.
+An empty month displays zero for every part, so users should check the report count.
+
+\subsection{AI-generated graph}\label{sec:g9}
+G9 addresses Q4 which species appear most often in strike reports, and how many of them also
+appear among the species involved in the highest number of damaging strikes?
+
+\subsubsection{Platform and prompts}
+On 14 December 2026, Christian Bendt Bendix tested two prompts in separate chats on claude.ai
+using Claude Opus 5.5 with Extra effort~\cite{claude}. The first run used the group's minimal prompt
+(Prompt 2), reproduced below.
+
+\begin{quote}\small\raggedright
+I have a dataset of wildlife strikes on planes (FAA data, 4 US states, 1990-2025, about 85k
+rows). Columns:\\
+INDEX\_NR, INCIDENT\_YEAR, FLYWAY, SPECIES\_ID, SPECIES, SIZE, INDICATED\_DAMAGE
+(TRUE/FALSE), DAMAGE\_LEVEL\\[0.5em]
+make a graph in R that shows which species are hit most often and which ones cause the most
+damage
+\end{quote}
+
+For the second run, we adapted the Lecture 9 lab template~\cite{lab9} with help from Claude Code. The
+structured prompt (Prompt 1) specified column types, the shared Shiny filters, the echarts4r
+output, the colour palette and design guidelines. It suggested scatter plots for
+relationships but left the chart choice open. Both prompts and responses appear in
+\nolinkurl{project-delivery/g9-ai-graph/log.md}.
+
+\subsubsection{Generated outputs}
+\Cref{fig:g9} compares the two outputs. The standalone ggplot2 chart uses blue bars for strike
+counts and orange segments for the percentage of strikes causing damage, split by severity,
+where the darker colour is substantial damage/destroyed and orange is minor damage. The
+25-report minimum applies only to eligibility for the damage ranking.
+
+The Shiny chart combines the ten most frequently reported species with the ten involved in
+the largest number of damaging strikes. It aligns the species names across two panels and uses
+grey for each species' share of identified strikes and green for its share of identified
+damaging strikes. The tooltip suppresses the within-species damage rate below 30 reports. The
+species can still appear in the ranking.
+
+\begin{figure}[H]\centering
+  \includegraphics[height=4.4cm]{g9-prompt2-preview.png}\hfill
+  \includegraphics[height=4.4cm]{g9.png}
+  \caption{Output of the minimal prompt (left: the AI's own
+preview on mock data, so the labels and values only illustrate the design) and of the
+structured prompt (right: G9 in the dashboard on the FAA data).}\label{fig:g9}
+\end{figure}
+
+\subsubsection{Critical evaluation and final implementation}
+The shared percentage scale makes it easy to compare the two bars for a species~\cite{l4}. A longer
+green bar means that the species accounts for a larger share of damaging strikes than of all
+identified strikes. The grey bars have lower contrast against the dark background, so the
+value labels are especially helpful. The title reports how many entries the two rankings share
+and updates when users change the filters.
+
+The minimal chart's separate scales suit its two units, counts and percentages. Its severity
+breakdown answers a question the structured chart leaves open. A scatter plot of frequency
+against damage rate would make the relationship between those variables easier to see, but the
+paired bars give a clearer comparison of the two rankings in Q4.
+
+We used the structured output. Its server code matches \texttt{prompt1\_answer\_code.R} line
+for line inside the AI-GENERATED markers in \texttt{app.R}. We set the card to full width and
+600 pixels in height, revised its heading and documented both prompts on the About page. One
+run per prompt gives us a basis for choosing between these outputs only.
+
+\subsection{Validation and limitations}
+Finally, we check G9 against the source data and explain how the global filters affect the numbers shown.
+
+\subsubsection{Checking G9 against the source data}
+Of 84,789 reports, 4,798 (5.7\%) indicate damage. G9 excludes 32,551 reports (38.4\%) with
+unknown species labels. Of the 52,238 remaining reports, 2,910 indicate damage. Some labels
+refer to groups such as gulls. Four labels appear in both top-ten lists, including the
+mourning dove. \Cref{tab:dove} shows why its two bars differ.
+
+\begin{table}[H]\centering\small
+\caption{Mourning dove reports across all four states, 1990--2025.}\label{tab:dove}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Measure & Calculation & Result \\
+\midrule
+Share of identified strikes & $5{,}377 \div 52{,}238$ & 10.29\% \\
+Share of identified damaging strikes & $72 \div 2{,}910$ & 2.47\% \\
+Damage rate for mourning dove strikes & $72 \div 5{,}377$ & 1.34\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Interpreting filtered results}
+The ``Damaging strikes only'' filter removes all other reports before the charts calculate
+their percentages. Consequently, the damage KPI and the rates in G1, G6 and G7b reach 100\%
+wherever the denominator is positive. Both G9 panels then use the same denominator, as the
+subtitle warns. Leave this filter off to compare damage rates. Fixed titles such as the trend
+statement in G1 may also cease to describe a narrower selection.
+
+Airport counts depend on traffic and reporting practices. Estimating risk per flight would
+require flight counts for the same places and periods. Similarly, the hourly pattern in G3 and
+the rankings in G9 may be biased if missing times or unidentified species occur more often in
+particular circumstances.
+
+\contribution{Peter Wibroe Leth wrote this section and built the dashboard, including the custom D3 aircraft diagram (G11) and the hosting. Christian Bendt Bendix generated the AI-generated graph (G9) and logged its prompts.}
+% =====================================================================
+\needspace{6\baselineskip}\section{Story and Results}\label{sec:results}
+This section answers the five questions from \cref{sec:objectives} one at a time, and then compares our expectations with what we found.
+
+\subsection{Q1: Trend. More Danger or Better Reporting?}
+Across Texas, California, New York, and Illinois, the FAA database records 84,789 wildlife strikes from 1990 to 2025. In the \emph{Overview} tab on the dashboard (G0 and G1), annual reported strikes rise 7.3-fold, from 822 in 1990 to 5,980 in 2025. Damaging strikes (4,798 total or 5.7\%) only roughly doubled from 94 to 203 over the same period. At the same time, the damaging share falls steadily from 12.8\% in the 1990s to 7.9\% in the 2000s, 4.1\% in the 2010s, and then 3.6\% in the 2020s. Due to FAA reporting being voluntary, these changes point strongly toward improved reporting of harmless strikes rather than a sevenfold rise in hazard. A 32\% drop across all flyways in 2020 mirrors the COVID-19 traffic collapse, confirming that strike counts track flight volume closely. In G2, the Central flyway (Texas, 36.3\% of all strikes) drives most post-2007 growth, climbing from 159 strikes in 1990 to 2,836 in 2025, ahead of Pacific/California (28.4\%), Atlantic/New York (19.0\%), and Mississippi/Illinois (16.3\%). 
+
+\subsection{Q2: When. Migration and Daily Peaks}
+The \emph{When} tab links strike frequency directly to migration and daily bird activity. In G3 (n = 50,337 with a known local time $\sim$40\% lack timestamps), 49\% of strikes happen between the months of July and October, especially peaking in August at 07:00. A secondary late-evening band between 20:00 and 23:00 in April/May and September/October (32\% after 19:00) reflects nocturnal migration. Small multiples in G4 expose a climatic divide. Illinois (Mississippi) sees 13 times more strikes in its busiest month (August) than its quietest, with steep summer/autumn peaks also in New York and Texas, whereas California (Pacific) stays active all year round at only a 2$\times$ swing. The animated airport map (G5) reinforces this change as the total strikes jump from 3,166 in January, mostly along the California coast to 11,054 in August across all four states. 
+
+\subsection{Q3: Where. Hubs, Flight Phases, and Altitude}
+In G6, raw counts cluster at major commercial hubs. Dallas/Fort Worth (8,902), Chicago O'Hare (7,290), and New York JFK (6,665). Toggling G6 to \emph{\% damaging} (airports with $\geq$ 30 strikes) shows an inverse pattern. Large hubs sit mostly in the 0--10\% damage range, while several smaller regional airports reach 15--30\%, which likely reflecting smaller aircraft and less routine reporting of harmless strikes. Flight phases show a similar volume-versus-severity split. Among 56,915 strikes with a known phase (G7a), Approach leads with 26,024 strikes (46\%), followed by Landing Roll (10,157), Take-off Run (8,927), and Climb (8,813). Yet G7b shows damage occurs most often during Climb (14.7\%) and Descent (13.8\%, though n = 981), compared with 8.0\% on Approach and 4.6\% on Landing Roll. In G8, 42\% of strikes with known altitude happen on the ground (0 ft), and half of airborne Climb (n = 6,879) and Approach (n = 19,207) strikes occur below 500 ft, whereas Descent strikes (n = 626) cluster near 8,000--10,000 ft. 
+
+\subsection{Q4: Wildlife. Frequency Versus Severity}
+In the \emph{Wildlife} tab, our AI-generated comparison (G9; 52,238 identified strikes and 2,910 damaging, excluding 32,551 strikes (38\%) with no identified species) shows that only four of the ten most struck species rank among the ten most damaging. Birds such as the common small birds you normally see, dominates volume with minimal harm, mourning doves (10\% of strikes vs. 2.5\% of damage), American kestrels (6.3\% vs. 0.5\%), barn swallows (4.8\% vs. 0.3\%), and killdeer (4.7\% vs. 0.3\%). Larger birds and runway mammals show disproportionate damage. Gulls (4.3\% of strikes vs. 11\% of damage), Canada geese (1.1\% vs. 8.6\%), red-tailed hawks (3.1\% vs. 6.5\%), rock pigeons (4.4\% vs. 5.9\%), and white-tailed deer (0.4\% vs. 5.4\%). G10 (n = 43,857) shows this size effect clearly small animals (n = 26,989) cause no damage in 96.5\% of strikes and medium animals (n = 13,880) in 84.3\%, whereas large animals (n = 2,988) cause damage 44.8\% of the time (15.7\% minor, 17.7\% uncertain M?, 11.2\% substantial). 
+
+\subsection{Q5: Consequences. Airframe Hits and Flight Effects}
+On commercial twin-engine jets (n = 40,954), our custom D3 aircraft diagram (G11) contrasts strike share (0--25.4\%) with damage share (0--3.5\%). Forward surfaces take the most hits, such as the radome (16.8\% struck) and wings (10.8\%), yet suffer damage in only 1.1\% and 1.0\% of strikes. Engine 1 (left) and Engine 2 (right) are struck less (6.3\% and 5.6\%) but take more damage overall (1.4\% and 1.3\%), meaning more than one in five engine strikes causes damage versus roughly one in fifteen for the radome. Even so, G12 (n = 43,018) shows that 91.8\% of strikes have no operational effect. When crews intervene, precautionary landings lead (5.0\%), followed by aborted take-offs (1.9\%), other effects (1.6\%), and engine shutdowns (0.4\%). 
+
+\subsection{Expectations Versus Findings}
+Three findings did challenge our initial expectations. First, we did not expect strikes to be nearly this frequent. Almost 85,000 events across just four states showed they are a routine operational issue rather than rare anomalies. Second, we did not realize how strongly voluntary reporting drives the trend. Seeing damage share drop from 12.8\% to 3.6\% reframed the surge as better reporting rather than escalating danger. Third and last, while we knew birds could damage aircraft, we had not really expected how damage actually scaled with the animal sizes (44.8\% for large wildlife vs. 3.5\% for small birds) alongside the fact that over 91\% of strikes cause no disruption to the flight. 
+
+\subsection{Dashboard Effectiveness and Improvements}
+Following Shneiderman's mantra~\cite{shneiderman1996} (KPIs and trends on \emph{Overview}, shared global filters across tabs, and echarts4r/D3 tooltips on demand) let us answer every question cleanly. Avoiding dual axes in G1 and G7 prevented distorted comparisons, and consistent flyway colors aided cross-tab orientation. Three improvements stand out for future work: adding FAA flight-movement counts to calculate true strike rates per 10,000 flights in G2 and G6, displaying live missing-data indicators on filtered views given high missingness in time ($\sim$40\%) and species (38\%), and adding a toggle in G4 showing the percentage of the annual total so seasonal curve shapes can be compared independently of volume.
+
+\contribution{Kasper Mandal Stehning wrote this section.}
+
+\needspace{6\baselineskip}\section{Conclusion and Discussion}\label{sec:conclusion}
+We close with a summary of what we achieved, the main challenges we met, and our feedback on the course.
+
+\subsection{Achievements and Methodology}
+To answer when, where, and how wildlife strikes US civil aircraft, and whether rising counts show greater danger or better reporting, we cleaned the 357,341-row FAA database into an 84,789-record subset (1990--2025) spanning one state per migration flyway: Texas, California, New York, and Illinois. We built and deployed a live R Shiny dashboard (\url{https://vps-7881.onecom-cloud.one}) organized around Shneiderman's mantra~\cite{shneiderman1996} with synchronized global filters and hover tooltips.
+
+The dashboard meets all the requirements of the project, integrating thirteen visualizations (G0--G12) across multiple chart types, an animated monthly map (G5), an AI-generated species comparison (G9) evaluated via the Lecture 9 prompt-comparison method~\cite{lab9}, a custom animated D3.js aircraft diagram (G11), and a manual download button. Design choices follow course theory, including consistent flyway colours~\cite{l2a}, strict Lecture 3 variable types~\cite{l3}, zero-based axes~\cite{l4,l7}, and small multiples instead of dual axes~\cite{l9}. Overall, our results show that reported strikes grew over sevenfold while damaging strikes roughly doubled and the damaging share fell from 12.8\% to 3.6\%, strongly supporting improved reporting over rising risk.
+
+\subsection{Challenges}
+Three main hurdles helped shape development. First, the $\sim$158 MB FAA export required a reproducible Python cleaning pipeline to standardize dates, correct proposal variable types, fix faulty coordinates (KDRT and LL10), preserve ``M?'' as an ``Uncertain'' damage level, and document heavy missingness (such as $\sim$40\% missing times, 38\% unidentified species, 32.9\% unknown operators, and 59\% unknown warning statuses). Second, technical iteration was needed to fix an early map-sizing bug and embed our custom animated D3.js diagram cleanly in R Shiny. Third, because the dataset lacks airport traffic volumes, we can only present raw counts and associations rather than true strike rates per flight, which required careful framing throughout.
+
+\subsection{Course Feedback}
+Data Visualization (DV\_E26) effectively connected visualization theory with hands-on dashboard building. Lectures L2--L10, early proposal feedback on variable typing, and the Lecture 9 AI-prompt lab directly strengthened our final dashboard. Four improvements could help future cohorts. Adding a brief lab exercise on integrating custom D3.js visuals inside R Shiny, offering practical guidance on communicating missingness and unnormalized counts in real-world datasets, sharing an example of a 12--15 page report structured cleanly as a dashboard manual, and working with Markdown, as it is more commonly used.
+
+\contribution{Kasper Mandal Stehning wrote this section.}
 
 % =====================================================================
-\section{Story and Results}\label{sec:results}
-[Answers to the questions in \cref{sec:objectives}; expectations versus findings;
-how well the visualization works and how it could be improved.]
-
-\contribution{[who wrote / did what].}
-
-% =====================================================================
-\section{Conclusion and Discussion}\label{sec:conclusion}
-[What was achieved and how, the challenges, and how the course could be improved.]
-
-\contribution{[who wrote / did what].}
-
-% =====================================================================
-\begin{thebibliography}{9}
-\bibitem{faa}
-  Federal Aviation Administration. \emph{FAA National Wildlife Strike Database}.
-  \url{https://wildlife.faa.gov}. Accessed [date].
+{\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{ntsb2010}
+  National Transportation Safety Board, ``Loss of thrust in both engines after encountering a flock of birds and subsequent ditching on the Hudson River, US Airways Flight 1549, Airbus A320-214, N106US, Weehawken, New Jersey, January 15, 2009,'' Aircraft Accident Report NTSB/AAR-10/03, Washington, DC, USA, 2010.
+\bibitem{faa2024}
+  Federal Aviation Administration and U.S.\ Department of Agriculture, \emph{Wildlife Strikes to Civil Aircraft in the United States, 1990--2024}, Serial Report No.~31. Washington, DC, USA: FAA, Aug.~2026. [Online]. Available: \url{https://www.faa.gov/airports/airport_safety/wildlife/wildlife-strike-report-1990-2024}
+\bibitem{l3}
+  P.~Niloofar, ``Lecture 3: Data types,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l1}
+  P.~Niloofar, ``Lecture 1: Introduction,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
 \bibitem{munzner}
-  T.~Munzner. \emph{Visualization Analysis and Design}. CRC Press, 2014.
-\end{thebibliography}
+  T.~Munzner, \emph{Visualization Analysis and Design}. Boca Raton, FL, USA: CRC Press, 2014.
+\bibitem{l9}
+  P.~Niloofar, ``Lecture 9: Views and visualizing tabular data,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{faadb}
+  Federal Aviation Administration, ``FAA National Wildlife Strike Database.'' Accessed: Oct.~8, 2026. [Online]. Available: \url{https://wildlife.faa.gov}
+\bibitem{l7}
+  P.~Niloofar, ``Lecture 7: Design guidelines 1,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{shiny}
+  W.~Chang \emph{et al.}, \emph{shiny: Web Application Framework for R}. (R package). [Online]. Available: \url{https://CRAN.R-project.org/package=shiny}
+\bibitem{bslib}
+  C.~Sievert, J.~Cheng, and G.~Aden-Buie, \emph{bslib: Custom Bootstrap Sass Themes for shiny and rmarkdown}. (R package). [Online]. Available: \url{https://CRAN.R-project.org/package=bslib}
+\bibitem{echarts4r}
+  J.~Coene, \emph{echarts4r: Create Interactive Graphs with Echarts JavaScript}. (R package). [Online]. Available: \url{https://CRAN.R-project.org/package=echarts4r}
+\bibitem{leaflet}
+  J.~Cheng \emph{et al.}, \emph{leaflet: Create Interactive Web Maps with the JavaScript Leaflet Library}. (R package). [Online]. Available: \url{https://CRAN.R-project.org/package=leaflet}
+\bibitem{d3}
+  M.~Bostock, V.~Ogievetsky, and J.~Heer, ``D\textsuperscript{3}: Data-driven documents,'' \emph{IEEE Trans.\ Vis.\ Comput.\ Graphics}, vol.~17, no.~12, pp.~2301--2309, Dec.~2011.
+\bibitem{r2d3}
+  J.~Luraschi \emph{et al.}, \emph{r2d3: Interface to D3 Visualizations}. (R package). [Online]. Available: \url{https://CRAN.R-project.org/package=r2d3}
+\bibitem{shneiderman1996}
+  B.~Shneiderman, ``The eyes have it: A task by data type taxonomy for information visualizations,'' in \emph{Proc.\ IEEE Symp.\ Visual Languages}, Boulder, CO, USA, 1996, pp.~336--343.
+\bibitem{l8a}
+  P.~Niloofar, ``Lecture 8a: Design guidelines 2,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l8b}
+  P.~Niloofar, ``Lecture 8b: Interaction,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l2a}
+  P.~Niloofar, ``Lecture 2a: Perception, cognition and color 1,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l4}
+  P.~Niloofar, ``Lecture 4: Visualization alphabet,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l2b}
+  P.~Niloofar, ``Lecture 2b: Perception, cognition and color 2,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{l10}
+  P.~Niloofar, ``Lecture 10: Maps, networks and text,'' lecture slides, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\bibitem{simons1997}
+  D.~J. Simons and D.~T. Levin, ``Change blindness,'' \emph{Trends Cogn.\ Sci.}, vol.~1, no.~7, pp.~261--267, 1997.
+\bibitem{claude}
+  Anthropic, \emph{Claude Opus 5.5} (Extra effort setting). (Large language model). Accessed: Dec.~14, 2026. [Online]. Available: \url{https://claude.ai}
+\bibitem{lab9}
+  P.~Niloofar, ``Lecture 9 exercises,'' lab sheet, Data Visualization (DV\_E26), Univ.\ of Southern Denmark, Odense, Denmark, 2026.
+\end{thebibliography}}
 
 \end{document}
