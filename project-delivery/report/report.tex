@@ -63,12 +63,13 @@
 
 % ---------- Project macros ------------------------------------------------
 \newcommand{\dashboardlink}{\href{https://vps-7881.onecom-cloud.one}{\texttt{vps-7881.onecom-cloud.one}}}
+\newcommand{\videolink}{\href{https://www.youtube.com/watch?v=V_JPRj_ReFk}{\texttt{youtube.com/watch?v=V\_JPRj\_ReFk}}}
 \newcommand{\contribution}[1]{\par\nopagebreak[4]\vspace{0.3em}{\small\color{muted}\itshape Author contribution: #1}\par}
 \newcommand{\todo}[1]{{\color{BrickRed}\bfseries [#1]}}
 
 % Figure with a visible placeholder box until the image exists in figures/.
 \newcommand{\dashfig}[3]{%
-  \begin{figure}[H]\centering
+  \begin{figure}[!tbp]\centering
     \IfFileExists{figures/#1}{\includegraphics[width=0.86\linewidth]{#1}}%
       {\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\small\ttfamily #1 (missing)}}}%
     \caption{#2}\label{#3}
@@ -151,7 +152,8 @@
 \vspace{1.2cm}
 {\color{navy}\rule{\linewidth}{0.6pt}}\par\vspace{0.2em}
 \small\color{muted}
-Dashboard: \dashboardlink \hfill Teacher: Parisa Niloofar \hfill Submitted: 21 December 2026
+Dashboard: \dashboardlink \hfill Teacher: Parisa Niloofar \hfill Submitted: 21 December 2026\par
+Demo video: \videolink
 \restoregeometry
 \end{titlepage}
 
@@ -192,7 +194,8 @@ Report setup (Word draft and LaTeX layout) & Christian Bendt Bendix \\
 6 Conclusion and Discussion & Kasper Mandal Stehning \\
 Abstract & Christian Bendt Bendix \\
 Presentation (4 Dec 2026) & All three \\
-Demo video & \todo{to decide} \\
+AI disclosure & Christian Bendt Bendix \\
+Demo video & Peter Wibroe Leth \\
 \bottomrule
 \end{tabularx}}
 \vspace*{\stretch{0.6}}
@@ -205,7 +208,7 @@ On 15th January 2009 US Airways Flight 1549 struck a flock of Canada geese very 
 
 Accidents of this type are rare, but bird strikes are not. The FAA National Wildlife Strike Database contains 319,047 reports of wildlife strikes involving civil aircraft in the US from 1990 to 2024 (including 22,372 in 2024 alone~\cite{faa2024}). One very notable trend is that the number of reported strikes per 100,000 aircraft movements has tripled between 2000 and 2024, while the number of damaging strikes has remained essentially constant~\cite{faa2024}. The increase could be due to a genuine increase in the number of strikes, or to increased reporting (or both). The database is purely observational so it can only show you patterns and associations, not causes~\cite{l3}. That said, the patterns it does show can be used to evaluate which of the various explanations is most consistent with the data.
 
-We wanted to know where aircraft and wildlife come into contact: which airports and areas have clusters of strikes, whether the strikes are seasonal (i.e. follow the migration patterns of the wildlife), when during the flight they occur and which part of the aircraft is struck. The FAA records all of that for each strike they are notified of, so the database is very well suited to visualization. A lot of the variables in the database are time and place variables (date, time of day, airport location etc) so maps, time series and heatmaps are all very appropriate for the type of analysis we wanted to do. A table of 85k records can make it very difficult to see the patterns that are there and summary statistics alone can be very misleading (as Anscombe's quartet so clearly shows~\cite{l1}). The power of visualisation is that it allows us to explore questions that we haven't even quite formed yet and to communicate what we find~\cite{l1}.
+We wanted to know where aircraft and wildlife come into contact, which airports and areas have clusters of strikes, whether the strikes are seasonal (i.e. follow the migration patterns of the wildlife), when during the flight they occur and which part of the aircraft is struck. The FAA records all of that for each strike they are notified of, so the database is very well suited to visualization. A lot of the variables in the database are time and place variables (date, time of day, airport location etc) so maps, time series and heatmaps are all very appropriate for the type of analysis we wanted to do. A table of 85k records can make it very difficult to see the patterns that are there and summary statistics alone can be very misleading (as Anscombe's quartet so clearly shows~\cite{l1}). The power of visualisation is that it allows us to explore questions that we haven't even quite formed yet and to communicate what we find~\cite{l1}.
 
 North American birds migrate along four main flyways (the Pacific, the Central, the Mississippi and the Atlantic). To compare these we've selected one state from each (California, Texas, Illinois and New York) which gives us a good spread of climates and migration routes. We're looking at the period 1990 to 2025 (the 2026 data wasn't complete when we got it). We've then built an interactive R Shiny dashboard that allows the reader to filter the data and go on to ask their own questions rather than just read our conclusions.
 
@@ -213,7 +216,7 @@ North American birds migrate along four main flyways (the Pacific, the Central, 
 % =====================================================================
 
 \needspace{6\baselineskip}\section{Project Objectives}\label{sec:objectives}
-Our big question is this: when, where and how does wildlife strike civil aircraft in the US and has the problem actually increased or are we just much better at reporting it? We've broken it down into five questions, one for each page of the dashboard. Each of those questions implies a task (e.g. look at a trend, compare groups, rank them) which in turn informed our choice of graph~\cite{munzner,l9}.
+Our main question is when, where and how wildlife strikes civil aircraft in the US, and whether the problem has actually increased or we are just much better at reporting it. We've broken it down into five questions, one for each page of the dashboard. Each of those questions implies a task (e.g. look at a trend, compare groups, rank them) which in turn informed our choice of graph~\cite{munzner,l9}.
 
 \begin{description}[leftmargin=1.2em,itemsep=0.2em,font=\sffamily\bfseries\color{navy}]
   \item[Q1 Trend:] How has the number of reported strikes changed from 1990 to 2025? Do the damaging strikes follow the same trend? Is the proportion of damaging strikes changing? Are the four flyways growing in parallel?
@@ -228,8 +231,6 @@ Beyond the answers we wanted to find out how to take a large public dataset and 
 % =====================================================================
 
 \needspace{6\baselineskip}\section{Data}\label{sec:data}
-This section describes where our data comes from, what it contains and how we prepared it for the dashboard.
-
 \subsection{Source}
 Our data is from the FAA National Wildlife Strike Database (\url{https://wildlife.faa.gov})~\cite{faadb}. Reporting is voluntary with reports being submitted by pilots, airports, airlines and so on. We received an Excel export of the full database on 8 October 2026 which had 357,341 records and 102 variables, covering the period from 1 January 1990 to 2 October 2026. The names of the individuals who reported the strikes were already redacted. The FAA's field list was our codebook.
 
@@ -283,14 +284,12 @@ The dashboard splits the multi-valued EFFECT cells and restructures the part-str
 \contribution{Christian Bendt Bendix wrote this section. Peter Wibroe Leth wrote the cleaning script (\texttt{data-prep/clean\_data.py}) that it describes.}
 % =====================================================================
 \needspace{6\baselineskip}\section{Visualization and Dashboard}\label{sec:dashboard}
-The dashboard is available at \dashboardlink. We built the application in R Shiny~\cite{shiny} and
+The dashboard is available at \dashboardlink, and a short demo video that walks through it can be watched at \videolink. We built the application in R Shiny~\cite{shiny} and
 used bslib~\cite{bslib} for the page layout, echarts4r~\cite{echarts4r} for the charts and
 Leaflet~\cite{leaflet} for the interactive
 maps. We integrated a custom D3~\cite{d3} aircraft diagram into Shiny through r2d3~\cite{r2d3}.
 
 \subsection{Design}
-The dashboard is organised around the five questions from \cref{sec:objectives}. This section describes its structure, interaction and visual system, and gives an overview of all graphs.
-
 \subsubsection{Structure}
 Each research question has its own page. \textbf{Overview (Q1)} shows how reported strikes
 have changed over time. \textbf{When (Q2)} covers seasonal and hourly patterns, while
@@ -313,7 +312,7 @@ apply to every page.}{fig:overview}
 
 \subsubsection{Interaction}
 The filter bar makes it possible to select flyways, set a year range and restrict the view
-to damaging strikes. The selection persists across pages. An example of this could be, a
+to damaging strikes. The selection persists across pages. For example, a
 user who selects the Central flyway and 2010--2025 can move from the annual trend to the
 airport map and species comparison without reapplying either filter. Individual charts also
 have local controls. On the airport map (G6), users can colour airports by flyway or by the
@@ -429,14 +428,14 @@ feature highlights seasonal patterns. Years with more reports contribute more to
 and longer months have more days in which strikes can occur, which the map does not
 correct for.
 
-\dashpair{g5-jan.png}{g5-aug.png}{G5, the animated airport map: the January and August frames.
+\dashpair{g5-jan.png}{g5-aug.png}{G5, the animated airport map, showing the January and August frames.
 Every frame uses the same bubble scale and map extent, and the current month and its total
 are shown in the corner.}{fig:g5}
 
 The largest airport-month sets a radius of 30 pixels. Other radii scale with the square root
 of the count, with a two-pixel minimum, suggested by AI during development, so that small airports
 stay visible. The map extent also stays fixed, and the current month remains visible. These
-choices makes it easier to track the same airport across frames. Users may still miss changes
+choices make it easier to track the same airport across frames. Users may still miss changes
 elsewhere on the map while following one airport~\cite{l2b,simons1997}. G4 complements the animation by
 showing all months side by side for each flyway~\cite{l8a}.
 
@@ -466,8 +465,8 @@ parts with higher values. Hovering reveals the percentage, which follows the too
 An empty month displays zero for every part, so users should check the report count.
 
 \subsection{AI-generated graph}\label{sec:g9}
-G9 addresses Q4 which species appear most often in strike reports, and how many of them also
-appear among the species involved in the highest number of damaging strikes?
+G9 addresses Q4. Which species appear most often in strike reports, and how many of them are
+also among the species involved in the highest number of damaging strikes?
 
 \subsubsection{Platform and prompts}
 On 14 December 2026, Christian Bendt Bendix tested two prompts in separate chats on claude.ai
@@ -527,8 +526,6 @@ for line inside the AI-GENERATED markers in \texttt{app.R}. We set the card to f
 run per prompt gives us a basis for choosing between these outputs only.
 
 \subsection{Validation and limitations}
-Finally, we check G9 against the source data and explain how the global filters affect the numbers shown.
-
 \subsubsection{Checking G9 against the source data}
 Of 84,789 reports, 4,798 (5.7\%) indicate damage. G9 excludes 32,551 reports (38.4\%) with
 unknown species labels. Of the 52,238 remaining reports, 2,910 indicate damage. Some labels
@@ -563,46 +560,47 @@ particular circumstances.
 \contribution{Peter Wibroe Leth wrote this section and built the dashboard, including the custom D3 aircraft diagram (G11) and the hosting. Christian Bendt Bendix generated the AI-generated graph (G9) and logged its prompts.}
 % =====================================================================
 \needspace{6\baselineskip}\section{Story and Results}\label{sec:results}
-This section answers the five questions from \cref{sec:objectives} one at a time, and then compares our expectations with what we found.
-
 \subsection{Q1: Trend. More Danger or Better Reporting?}
-Across Texas, California, New York, and Illinois, the FAA database records 84,789 wildlife strikes from 1990 to 2025. In the \emph{Overview} tab on the dashboard (G0 and G1), annual reported strikes rise 7.3-fold, from 822 in 1990 to 5,980 in 2025. Damaging strikes (4,798 total or 5.7\%) only roughly doubled from 94 to 203 over the same period. At the same time, the damaging share falls steadily from 12.8\% in the 1990s to 7.9\% in the 2000s, 4.1\% in the 2010s, and then 3.6\% in the 2020s. Due to FAA reporting being voluntary, these changes point strongly toward improved reporting of harmless strikes rather than a sevenfold rise in hazard. A 32\% drop across all flyways in 2020 mirrors the COVID-19 traffic collapse, confirming that strike counts track flight volume closely. In G2, the Central flyway (Texas, 36.3\% of all strikes) drives most post-2007 growth, climbing from 159 strikes in 1990 to 2,836 in 2025, ahead of Pacific/California (28.4\%), Atlantic/New York (19.0\%), and Mississippi/Illinois (16.3\%). 
+Across Texas, California, New York, and Illinois, the FAA database records 84,789 wildlife strikes from 1990 to 2025. In the \emph{Overview} tab on the dashboard (G0 and G1), annual reported strikes rise 7.3-fold, from 822 in 1990 to 5,980 in 2025. Damaging strikes (4,798 total or 5.7\%) only roughly doubled from 94 to 203 over the same period. At the same time, the damaging share falls steadily from 12.8\% in the 1990s to 7.9\% in the 2000s, 4.1\% in the 2010s, and then 3.6\% in the 2020s. Since reporting to the FAA is voluntary, this points to better reporting of harmless strikes rather than a sevenfold rise in danger. The 32\% drop across all flyways in 2020 matches the fall in air traffic during COVID-19, which suggests that strike counts follow flight volume closely. In G2, the Central flyway (Texas, 36.3\% of all strikes) accounts for most of the growth after 2007, climbing from 159 strikes in 1990 to 2,836 in 2025, ahead of Pacific/California (28.4\%), Atlantic/New York (19.0\%), and Mississippi/Illinois (16.3\%). 
 
 \subsection{Q2: When. Migration and Daily Peaks}
-The \emph{When} tab links strike frequency directly to migration and daily bird activity. In G3 (n = 50,337 with a known local time $\sim$40\% lack timestamps), 49\% of strikes happen between the months of July and October, especially peaking in August at 07:00. A secondary late-evening band between 20:00 and 23:00 in April/May and September/October (32\% after 19:00) reflects nocturnal migration. Small multiples in G4 expose a climatic divide. Illinois (Mississippi) sees 13 times more strikes in its busiest month (August) than its quietest, with steep summer/autumn peaks also in New York and Texas, whereas California (Pacific) stays active all year round at only a 2$\times$ swing. The animated airport map (G5) reinforces this change as the total strikes jump from 3,166 in January, mostly along the California coast to 11,054 in August across all four states. 
+The \emph{When} tab shows how strikes follow migration and the daily activity of birds. In G3 (n = 50,337 strikes with a known local time, as about 40\% have no time recorded), 49\% of strikes happen between July and October, with the peak in August at 07:00. A second band late in the evening, between 20:00 and 23:00 in April/May and September/October (32\% after 19:00), probably reflects birds migrating at night. The small multiples in G4 show a clear difference between the climates. Illinois (Mississippi) sees 13 times more strikes in its busiest month (August) than its quietest, with steep summer/autumn peaks also in New York and Texas, whereas California (Pacific) has strikes all year round, with only a 2$\times$ difference between its busiest and quietest month. The animated airport map (G5) shows the same change. Total strikes go from 3,166 in January, mostly along the California coast, to 11,054 in August across all four states. 
 
 \subsection{Q3: Where. Hubs, Flight Phases, and Altitude}
-In G6, raw counts cluster at major commercial hubs. Dallas/Fort Worth (8,902), Chicago O'Hare (7,290), and New York JFK (6,665). Toggling G6 to \emph{\% damaging} (airports with $\geq$ 30 strikes) shows an inverse pattern. Large hubs sit mostly in the 0--10\% damage range, while several smaller regional airports reach 15--30\%, which likely reflecting smaller aircraft and less routine reporting of harmless strikes. Flight phases show a similar volume-versus-severity split. Among 56,915 strikes with a known phase (G7a), Approach leads with 26,024 strikes (46\%), followed by Landing Roll (10,157), Take-off Run (8,927), and Climb (8,813). Yet G7b shows damage occurs most often during Climb (14.7\%) and Descent (13.8\%, though n = 981), compared with 8.0\% on Approach and 4.6\% on Landing Roll. In G8, 42\% of strikes with known altitude happen on the ground (0 ft), and half of airborne Climb (n = 6,879) and Approach (n = 19,207) strikes occur below 500 ft, whereas Descent strikes (n = 626) cluster near 8,000--10,000 ft. 
+In G6, the raw counts are highest at the major hubs, Dallas/Fort Worth (8,902), Chicago O'Hare (7,290) and New York JFK (6,665). Switching G6 to \emph{\% damaging} (airports with $\geq$ 30 strikes) shows the opposite pattern. Most large hubs are in the 0--10\% damage range, while several smaller regional airports reach 15--30\%, probably because of smaller aircraft and less routine reporting of harmless strikes. The flight phases show the same split between frequency and severity. Among 56,915 strikes with a known phase (G7a), Approach leads with 26,024 strikes (46\%), followed by Landing Roll (10,157), Take-off Run (8,927), and Climb (8,813). However, G7b shows that damage is most common during Climb (14.7\%) and Descent (13.8\%, though n = 981), compared with 8.0\% on Approach and 4.6\% on Landing Roll. In G8, 42\% of strikes with known altitude happen on the ground (0 ft), and half of airborne Climb (n = 6,879) and Approach (n = 19,207) strikes occur below 500 ft, whereas Descent strikes (n = 626) cluster near 8,000--10,000 ft. 
 
 \subsection{Q4: Wildlife. Frequency Versus Severity}
-In the \emph{Wildlife} tab, our AI-generated comparison (G9; 52,238 identified strikes and 2,910 damaging, excluding 32,551 strikes (38\%) with no identified species) shows that only four of the ten most struck species rank among the ten most damaging. Birds such as the common small birds you normally see, dominates volume with minimal harm, mourning doves (10\% of strikes vs. 2.5\% of damage), American kestrels (6.3\% vs. 0.5\%), barn swallows (4.8\% vs. 0.3\%), and killdeer (4.7\% vs. 0.3\%). Larger birds and runway mammals show disproportionate damage. Gulls (4.3\% of strikes vs. 11\% of damage), Canada geese (1.1\% vs. 8.6\%), red-tailed hawks (3.1\% vs. 6.5\%), rock pigeons (4.4\% vs. 5.9\%), and white-tailed deer (0.4\% vs. 5.4\%). G10 (n = 43,857) shows this size effect clearly small animals (n = 26,989) cause no damage in 96.5\% of strikes and medium animals (n = 13,880) in 84.3\%, whereas large animals (n = 2,988) cause damage 44.8\% of the time (15.7\% minor, 17.7\% uncertain M?, 11.2\% substantial). 
+In the \emph{Wildlife} tab, our AI-generated comparison (G9, based on 52,238 identified strikes and 2,910 damaging ones, leaving out the 32,551 strikes (38\%) with no identified species) shows that only four of the ten most struck species are among the ten most damaging. Common small birds make up a large share of the strikes but cause little damage, for example mourning doves (10\% of strikes vs. 2.5\% of damage), American kestrels (6.3\% vs. 0.5\%), barn swallows (4.8\% vs. 0.3\%), and killdeer (4.7\% vs. 0.3\%). Larger birds and mammals on the runway cause more than their share of the damage, for example gulls (4.3\% of strikes vs. 11\% of damage), Canada geese (1.1\% vs. 8.6\%), red-tailed hawks (3.1\% vs. 6.5\%), rock pigeons (4.4\% vs. 5.9\%), and white-tailed deer (0.4\% vs. 5.4\%). G10 (n = 43,857) shows the effect of size clearly. Small animals (n = 26,989) cause no damage in 96.5\% of strikes and medium animals (n = 13,880) in 84.3\%, whereas large animals (n = 2,988) cause damage 44.8\% of the time (15.7\% minor, 17.7\% uncertain M?, 11.2\% substantial). 
 
 \subsection{Q5: Consequences. Airframe Hits and Flight Effects}
-On commercial twin-engine jets (n = 40,954), our custom D3 aircraft diagram (G11) contrasts strike share (0--25.4\%) with damage share (0--3.5\%). Forward surfaces take the most hits, such as the radome (16.8\% struck) and wings (10.8\%), yet suffer damage in only 1.1\% and 1.0\% of strikes. Engine 1 (left) and Engine 2 (right) are struck less (6.3\% and 5.6\%) but take more damage overall (1.4\% and 1.3\%), meaning more than one in five engine strikes causes damage versus roughly one in fifteen for the radome. Even so, G12 (n = 43,018) shows that 91.8\% of strikes have no operational effect. When crews intervene, precautionary landings lead (5.0\%), followed by aborted take-offs (1.9\%), other effects (1.6\%), and engine shutdowns (0.4\%). 
+On commercial twin-engine jets (n = 40,954), our custom D3 aircraft diagram (G11) compares the share of strikes (0--25.4\%) with the share of damage (0--3.5\%). The front of the aircraft is hit the most, for example the radome (16.8\% struck) and the wings (10.8\%), but these parts are damaged in only 1.1\% and 1.0\% of strikes. Engine 1 (left) and Engine 2 (right) are struck less (6.3\% and 5.6\%) but take more damage overall (1.4\% and 1.3\%), meaning more than one in five engine strikes causes damage versus roughly one in fifteen for the radome. Even so, G12 (n = 43,018) shows that 91.8\% of strikes have no operational effect. When the crew does have to act, the most common effect is a precautionary landing (5.0\%), followed by aborted take-offs (1.9\%), other effects (1.6\%), and engine shutdowns (0.4\%). 
 
 \subsection{Expectations Versus Findings}
-Three findings did challenge our initial expectations. First, we did not expect strikes to be nearly this frequent. Almost 85,000 events across just four states showed they are a routine operational issue rather than rare anomalies. Second, we did not realize how strongly voluntary reporting drives the trend. Seeing damage share drop from 12.8\% to 3.6\% reframed the surge as better reporting rather than escalating danger. Third and last, while we knew birds could damage aircraft, we had not really expected how damage actually scaled with the animal sizes (44.8\% for large wildlife vs. 3.5\% for small birds) alongside the fact that over 91\% of strikes cause no disruption to the flight. 
+Three findings surprised us. First, we did not expect strikes to be this frequent. Almost 85,000 strikes in just four states shows that they are a routine part of flying and not rare events. Second, we did not realize how much voluntary reporting affects the trend. Seeing the damaging share drop from 12.8\% to 3.6\% made us see the increase as better reporting rather than more danger. Third, we knew birds could damage aircraft, but we had not expected damage to depend so much on the size of the animal (44.8\% for large wildlife vs. 3.5\% for small birds), or that over 91\% of strikes have no effect on the flight. 
 
 \subsection{Dashboard Effectiveness and Improvements}
-Following Shneiderman's mantra~\cite{shneiderman1996} (KPIs and trends on \emph{Overview}, shared global filters across tabs, and echarts4r/D3 tooltips on demand) let us answer every question cleanly. Avoiding dual axes in G1 and G7 prevented distorted comparisons, and consistent flyway colors aided cross-tab orientation. Three improvements stand out for future work: adding FAA flight-movement counts to calculate true strike rates per 10,000 flights in G2 and G6, displaying live missing-data indicators on filtered views given high missingness in time ($\sim$40\%) and species (38\%), and adding a toggle in G4 showing the percentage of the annual total so seasonal curve shapes can be compared independently of volume.
+Following Shneiderman's mantra~\cite{shneiderman1996} (KPIs and trends on \emph{Overview}, global filters shared across the tabs and echarts4r/D3 tooltips for details) made it possible to answer every question. Leaving out dual axes in G1 and G7 kept the comparisons honest, and using the same flyway colours everywhere makes it easier to move between the tabs. With more time we would make three improvements. First, we would add FAA flight movement counts so G2 and G6 could show real strike rates per 10,000 flights. Second, we would show how much data is missing in the filtered views, since the time ($\sim$40\%) and the species (38\%) are often missing. Third, we would add a toggle to G4 that shows each month as a percentage of the annual total, so the shape of the seasonal curves can be compared regardless of volume.
 
 \contribution{Kasper Mandal Stehning wrote this section.}
 
 \needspace{6\baselineskip}\section{Conclusion and Discussion}\label{sec:conclusion}
-We close with a summary of what we achieved, the main challenges we met, and our feedback on the course.
-
 \subsection{Achievements and Methodology}
-To answer when, where, and how wildlife strikes US civil aircraft, and whether rising counts show greater danger or better reporting, we cleaned the 357,341-row FAA database into an 84,789-record subset (1990--2025) spanning one state per migration flyway: Texas, California, New York, and Illinois. We built and deployed a live R Shiny dashboard (\url{https://vps-7881.onecom-cloud.one}) organized around Shneiderman's mantra~\cite{shneiderman1996} with synchronized global filters and hover tooltips.
+To answer when, where, and how wildlife strikes US civil aircraft, and whether rising counts show greater danger or better reporting, we cleaned the 357,341-row FAA database down to 84,789 records (1990--2025) with one state per migration flyway (Texas, California, New York and Illinois). We built and published an R Shiny dashboard (\url{https://vps-7881.onecom-cloud.one}) that follows Shneiderman's mantra~\cite{shneiderman1996}, with global filters shared across the pages and tooltips on hover.
 
-The dashboard meets all the requirements of the project, integrating thirteen visualizations (G0--G12) across multiple chart types, an animated monthly map (G5), an AI-generated species comparison (G9) evaluated via the Lecture 9 prompt-comparison method~\cite{lab9}, a custom animated D3.js aircraft diagram (G11), and a manual download button. Design choices follow course theory, including consistent flyway colours~\cite{l2a}, strict Lecture 3 variable types~\cite{l3}, zero-based axes~\cite{l4,l7}, and small multiples instead of dual axes~\cite{l9}. Overall, our results show that reported strikes grew over sevenfold while damaging strikes roughly doubled and the damaging share fell from 12.8\% to 3.6\%, strongly supporting improved reporting over rising risk.
+The dashboard meets all the project requirements. It has thirteen visualizations (G0--G12) of several chart types, including an animated monthly map (G5), an AI-generated species comparison (G9) that we evaluated with the Lecture 9 prompt comparison method~\cite{lab9}, a custom animated D3.js aircraft diagram (G11) and a button to download the manual. Our design choices are based on the course, for example consistent flyway colours~\cite{l2a}, the Lecture 3 variable types~\cite{l3}, axes that start at zero~\cite{l4,l7} and small multiples instead of dual axes~\cite{l9}. Overall, reported strikes grew more than sevenfold while damaging strikes only roughly doubled and the damaging share fell from 12.8\% to 3.6\%. This supports the explanation that reporting has improved, not that the risk has increased.
 
 \subsection{Challenges}
-Three main hurdles helped shape development. First, the $\sim$158 MB FAA export required a reproducible Python cleaning pipeline to standardize dates, correct proposal variable types, fix faulty coordinates (KDRT and LL10), preserve ``M?'' as an ``Uncertain'' damage level, and document heavy missingness (such as $\sim$40\% missing times, 38\% unidentified species, 32.9\% unknown operators, and 59\% unknown warning statuses). Second, technical iteration was needed to fix an early map-sizing bug and embed our custom animated D3.js diagram cleanly in R Shiny. Third, because the dataset lacks airport traffic volumes, we can only present raw counts and associations rather than true strike rates per flight, which required careful framing throughout.
+We ran into three main problems. First, the $\sim$158 MB FAA export needed a Python cleaning script that we could run again. It standardizes the dates, corrects the variable types from the proposal, fixes wrong coordinates (KDRT and LL10), keeps ``M?'' as an ``Uncertain'' damage level and documents the large amount of missing data (about 40\% missing times, 38\% unidentified species, 32.9\% unknown operators and 59\% unknown warning statuses). Second, it took several attempts to fix an early bug in the map sizing and to get the custom animated D3.js diagram working inside R Shiny. Third, the dataset has no traffic volumes for the airports, so we can only show raw counts and associations and not real strike rates per flight. We had to be careful about how we phrased our results because of this.
 
 \subsection{Course Feedback}
-Data Visualization (DV\_E26) effectively connected visualization theory with hands-on dashboard building. Lectures L2--L10, early proposal feedback on variable typing, and the Lecture 9 AI-prompt lab directly strengthened our final dashboard. Four improvements could help future cohorts. Adding a brief lab exercise on integrating custom D3.js visuals inside R Shiny, offering practical guidance on communicating missingness and unnormalized counts in real-world datasets, sharing an example of a 12--15 page report structured cleanly as a dashboard manual, and working with Markdown, as it is more commonly used.
+Data Visualization (DV\_E26) linked visualization theory well with the practical work of building a dashboard. Lectures L2--L10, the early feedback on the variable types in our proposal and the Lecture 9 AI prompt lab all helped improve our final dashboard. We have four suggestions for future students. A short lab exercise on adding custom D3.js visuals to R Shiny would be useful, as would some practical guidance on how to show missing data and unnormalized counts in real datasets. An example of a 12--15 page report that also works as a dashboard manual would help, and so would working in Markdown, as it is more commonly used.
 
 \contribution{Kasper Mandal Stehning wrote this section.}
+
+\subsection*{AI Disclosure}
+We used AI tools to help with the coding. Agentic Claude Code and Gemini were used to write and debug the Python for the data cleaning pipeline and the R Shiny dashboard code. We also used Claude and Gemini to help with the phrasing of some of the text and to highlight errors in the report. All analysis, design decisions and final text were of course reviewed and approved by the group. The AI generated graph (G9) is separately documented in \cref{sec:g9}.
+
+\contribution{Christian Bendt Bendix wrote this section.}
 
 % =====================================================================
 {\footnotesize
